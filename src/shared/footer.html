@@ -1,0 +1,51 @@
+<footer class="site-footer">
+  <div class="page-width footer-row">
+    <a class="wordmark" href="{{root}}" aria-label="ALAP home">
+      <span class="brand-mark"><alap-icon name="wayfinder" /></span>
+      <span>ALAP</span>
+    </a>
+    <p>Adult Learning Acquisition Profile</p>
+    <a class="text-link" href="{{root}}#privacy">Privacy and scope</a>
+  </div>
+</footer>
+
+<dialog class="settings-dialog" aria-labelledby="display-settings-heading" data-settings>
+  <div class="dialog-heading">
+    <h2 id="display-settings-heading">Display settings</h2>
+    <button class="button button-subtle icon-button" type="button" aria-label="Close display settings" data-close-settings>
+      <alap-icon name="close" />
+    </button>
+  </div>
+  <div class="dialog-body">
+    <div class="field">
+      <label for="surface">Colour theme</label>
+      <select id="surface" name="surface" autofocus>
+        <option value="system">Use device setting</option>
+        <option value="light">Light</option>
+        <option value="cream">Warm cream</option>
+        <option value="grey">Soft grey</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="typeface">Reading font</label>
+      <select id="typeface" name="typeface">
+        <option value="system">System sans-serif</option>
+        <option value="lexend">Lexend</option>
+        <option value="atkinson">Atkinson Hyperlegible</option>
+        <option value="serif">Serif</option>
+      </select>
+    </div>
+    <label class="checkbox-row"><input type="checkbox" name="reduceMotion"> Reduce motion</label>
+    <fieldset>
+      <legend>Browser storage</legend>
+      <label class="checkbox-row"><input type="checkbox" name="disableStorage" checked aria-describedby="storage-help"> Disable local browser storage</label>
+      <p class="small muted" id="storage-help">Turn this off to remember your display preferences on this device. You can clear them by turning it back on.</p>
+    </fieldset>
+    <p class="small" role="status" data-storage-status></p>
+  </div>
+  <div class="dialog-actions">
+    <button class="button button-secondary" type="button" data-reset-settings>Reset display</button>
+    <button class="button button-primary" type="button" data-close-settings>Done</button>
+  </div>
+</dialog>

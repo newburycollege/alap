@@ -1,0 +1,38 @@
+# ALAP architecture
+
+## Decision
+
+Use Vite with vanilla TypeScript, semantic HTML and a small Fluent 2-inspired CSS token layer. Four physical HTML documents provide independent routes and meaningful content before JavaScript loads. Native controls cover basic input, disclosure and dialog behaviour. This keeps the browser runtime dependency-free at Milestone 1 and leaves the 150 KB gzip budget available for actual profiling features.
+
+## Structure and build
+
+| Path | Responsibility |
+| --- | --- |
+| `index.html` | Landing and learner/tutor entry points |
+| `assess/index.html` | Strategy Check-In and, later, task runner and pre-flight |
+| `profile/index.html` | Learning Profile and, later, share-link, calibration and report views |
+| `tutor/index.html` | Tutor Workspace and, later, local import and planning |
+| `src/styles/` | Fluent 2 global and semantic tokens, responsive layout and preference overrides |
+| `src/shared/` | Cross-route UI, display preferences and embed handling |
+| `src/assets/icons/` | Replaceable SVG icon sources |
+| `public/` | Static assets copied to the publish root |
+| `scripts/`, `tests/` | Build assertions and browser verification |
+| `.github/workflows/ci-deploy.yml` | Verify on pushes and pull requests. Deploy tested production files from the default release branch once the six release gates exist and pass. |
+
+Vite builds the four HTML entry points into `dist/`. The production base is `/alap/`. Relative links resolve from each physical route, and Vite rewrites compiled asset paths for the selected base. Local development uses `/`. Set `BASE_PATH=/another-prefix/` for a static mirror. GitHub Pages returns each route directly, leaving `#p=` available exclusively for profile payloads.
+
+Each page enforces the specified policy with an early CSP meta tag. GitHub Pages offers no configurable HTTP response headers. The optional `_headers` file is a reference for compatible institutional mirrors. The build uses no remote fonts, client APIs, analytics, accounts or database. The only persisted state at this milestone is display preferences a user explicitly chooses to remember on the device.
+
+## Performance and modules
+
+CI builds once and budgets all entry JavaScript, including statically imported chunks, per route. Initial JavaScript must be at most 150,000 bytes gzipped and the published tree must be at most 25,000,000 bytes. Shared CSS and the shell are cached by ordinary browser asset caching. Optional fonts load only when chosen. The future scanner and WASM will be loaded on demand from the tutor route. Audio and domain packs will be loaded on demand from the selected learning context. A later service worker will add offline caching and audio range responses.
+
+Planned module boundaries keep task views, declarative packs, scoring, the binary codec and tutor persistence independent. Scoring and the codec will be pure TypeScript modules for deterministic tests. Profile data will remain in memory or in `#p=` fragments. Learner-requested drafts will stay on the device. Tutors will keep cohort data in memory and may later export encrypted backups using Web Crypto. Reports will use semantic HTML and print styles.
+
+## Milestones and release
+
+Milestone 1 establishes the static shell, design tokens, privacy policy, build verification and deployment wiring. Its verification covers physical routes, CSP, local assets, bundle budgets, navigation, themes, reflow and motion preferences. Milestones 2 to 5 add the profiling and tutor features. Milestone 6 adds the service worker and complete release suite. The workflow leaves Pages deployment gated until the `test:release` command exists and passes the six full gates alongside the scaffold checks. Enable GitHub Actions as the Pages source in the repository when preparing the first release.
+
+## Third-party assets and tooling
+
+The optional Lexend and Atkinson Hyperlegible typefaces are self-hosted font assets under the SIL Open Font License. Their upstream notices are in `public/fonts/`. The npm dependency licence check permits MIT, Apache 2.0 and BSD. A local MIT plain-text formatter replaces PostCSS’s terminal colour dependency so that development tooling meets the same allowance.

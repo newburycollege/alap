@@ -1,1 +1,27 @@
-# alap
+# ALAP
+
+Adult Learning Acquisition Profile is a browser-based tool for exploring the conditions that help adults learn. Milestone 1 provides the four public routes, display preferences and the static deployment foundation.
+
+## Develop and verify
+
+Use Node.js 24. From the existing repository checkout, run:
+
+```sh
+npm ci
+npm run dev
+```
+
+To check the production build and run the browser tests:
+
+```sh
+npx playwright install chromium
+npm run verify
+```
+
+Set `CHROMIUM_EXECUTABLE` to a compatible installed Chromium to reuse it. Use `npm run preview` to serve the production build beneath `/alap/`. For a mirror, set `BASE_PATH` to the same leading- and trailing-slash path for the build, preview and checks.
+
+## GitHub Pages
+
+Set the Pages source to **GitHub Actions**. The workflow verifies every push and pull request. It uploads and deploys the verified `main` build only once the complete six-gate release suite is available and passes. Pages serves the four physical routes beneath `/alap/`.
+
+[Architecture and release gates](docs/ARCHITECTURE.md) · [Icon manifest](docs/ICON_MANIFEST.md)

@@ -1,0 +1,150 @@
+@font-face {
+  font-family: Lexend;
+  src: url('/fonts/lexend-variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/fonts/atkinson-hyperlegible-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/fonts/atkinson-hyperlegible-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --colorNeutralBackground1: #fff;
+  --colorNeutralBackground2: #fafafa;
+  --colorNeutralBackground3: #f0f4f1;
+  --colorNeutralForeground1: #242424;
+  --colorNeutralForeground2: #49534f;
+  --colorNeutralStroke1: #d7ded9;
+  --colorNeutralStrokeAccessible: #66746d;
+  --colorBrandBackground: #145649;
+  --colorBrandBackgroundHover: #0c4539;
+  --colorBrandForeground1: #145649;
+  --colorNeutralForegroundOnBrand: #fff;
+  --colorBrandBackgroundSubtle: #e4f0e9;
+  --colorBlueBackgroundSubtle: #e9eef7;
+  --colorBlueForeground: #344669;
+  --colorSandBackgroundSubtle: #f4eddd;
+  --colorSandForeground: #594825;
+  --colorFocusStrokeOuter: #1b584b;
+  --colorFocusStrokeInner: #fff;
+  --colorBackdrop: rgb(13 29 25 / 52%);
+  --colorArtCanvas: #e2efe8;
+  --colorArtHighlight: #f5f9f5;
+  --colorArtInk: #80a896;
+  --colorTrack: #dfebe4;
+  --colorTrackFill: #8dbda9;
+  --shadow2: 0 2px 5px rgb(21 49 38 / 5%), 0 1px 2px rgb(21 49 38 / 4%);
+  --shadow16: 0 18px 42px rgb(21 49 38 / 13%), 0 4px 12px rgb(21 49 38 / 6%);
+  --fontFamilyBase: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --fontFamilyReading: var(--fontFamilyBase);
+  --fontSizeBase: 1rem;
+  --lineHeightBase: 1.5;
+  --fontWeightSemibold: 600;
+  --fontWeightBold: 700;
+  --spacingXS: .25rem;
+  --spacingS: .5rem;
+  --spacingM: .75rem;
+  --spacingL: 1rem;
+  --spacingXL: 1.25rem;
+  --spacingXXL: 1.5rem;
+  --spacingXXXL: 2rem;
+  --controlSize: 44px;
+  --borderRadiusSmall: 4px;
+  --borderRadiusMedium: 8px;
+  --borderRadiusLarge: 12px;
+  --borderRadiusCircular: 50%;
+  --durationFast: 150ms;
+  --curveEasyEase: cubic-bezier(.33, 0, .67, 1);
+}
+
+:root[data-surface="cream"] {
+  --colorNeutralBackground1: #fffdf9;
+  --colorNeutralBackground2: #faf6ee;
+  --colorNeutralBackground3: #f1eee5;
+  --colorNeutralStroke1: #ddd9cf;
+}
+
+:root[data-surface="grey"] {
+  --colorNeutralBackground1: #fafbfd;
+  --colorNeutralBackground2: #f0f2f5;
+  --colorNeutralBackground3: #e9edf2;
+  --colorNeutralStroke1: #cdd4df;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-surface]),
+  :root[data-surface="system"] {
+    color-scheme: dark;
+    --colorNeutralBackground1: #292929;
+    --colorNeutralBackground2: #1f1f1f;
+    --colorNeutralBackground3: #252c29;
+    --colorNeutralForeground1: #f5f5f5;
+    --colorNeutralForeground2: #c5ceca;
+    --colorNeutralStroke1: #47514c;
+    --colorNeutralStrokeAccessible: #a4b7ad;
+    --colorBrandBackground: #a3d8c5;
+    --colorBrandBackgroundHover: #bee6d8;
+    --colorBrandForeground1: #abe0cc;
+    --colorNeutralForegroundOnBrand: #122b22;
+    --colorBrandBackgroundSubtle: #2b4038;
+    --colorBlueBackgroundSubtle: #313a51;
+    --colorBlueForeground: #cedbfa;
+    --colorSandBackgroundSubtle: #42382b;
+    --colorSandForeground: #f0dfbd;
+    --colorFocusStrokeOuter: #b5ead7;
+    --colorFocusStrokeInner: #1f1f1f;
+    --colorArtCanvas: #243930;
+    --colorArtHighlight: #2c473c;
+    --colorArtInk: #688f7d;
+    --colorTrack: #3c5148;
+    --colorTrackFill: #689b87;
+  }
+}
+
+:root[data-surface="dark"] {
+  color-scheme: dark;
+  --colorNeutralBackground1: #292929;
+  --colorNeutralBackground2: #1f1f1f;
+  --colorNeutralBackground3: #252c29;
+  --colorNeutralForeground1: #f5f5f5;
+  --colorNeutralForeground2: #c5ceca;
+  --colorNeutralStroke1: #47514c;
+  --colorNeutralStrokeAccessible: #a4b7ad;
+  --colorBrandBackground: #a3d8c5;
+  --colorBrandBackgroundHover: #bee6d8;
+  --colorBrandForeground1: #abe0cc;
+  --colorNeutralForegroundOnBrand: #122b22;
+  --colorBrandBackgroundSubtle: #2b4038;
+  --colorBlueBackgroundSubtle: #313a51;
+  --colorBlueForeground: #cedbfa;
+  --colorSandBackgroundSubtle: #42382b;
+  --colorSandForeground: #f0dfbd;
+  --colorFocusStrokeOuter: #b5ead7;
+  --colorFocusStrokeInner: #1f1f1f;
+  --colorArtCanvas: #243930;
+  --colorArtHighlight: #2c473c;
+  --colorArtInk: #688f7d;
+  --colorTrack: #3c5148;
+  --colorTrackFill: #689b87;
+}
+
+:root[data-typeface="lexend"] { --fontFamilyReading: Lexend, var(--fontFamilyBase); }
+:root[data-typeface="atkinson"] { --fontFamilyReading: 'Atkinson Hyperlegible', var(--fontFamilyBase); }
+:root[data-typeface="serif"] { --fontFamilyReading: Georgia, 'Times New Roman', serif; }
+:root[data-motion="reduced"] { --durationFast: 0ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --durationFast: 0ms; }
+}
