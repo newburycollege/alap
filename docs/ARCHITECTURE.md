@@ -36,3 +36,15 @@ Milestone 1 establishes the static shell, design tokens, privacy policy, build v
 ## Third-party assets and tooling
 
 The optional Lexend and Atkinson Hyperlegible typefaces are self-hosted font assets under the SIL Open Font License. Their upstream notices are in `public/fonts/`. The npm dependency licence check permits MIT, Apache 2.0 and BSD. A local MIT plain-text formatter replaces PostCSS’s terminal colour dependency so that development tooling meets the same allowance.
+
+## Milestone 2 profile model
+
+The versioned packs in `src/data/packs/` describe the ten activities, distractors, expected answers, evidence weights and study guidance for each context. Task views should send the selected evidence IDs listed in each pack's `scoring` map. They can use the expected answers to explain individual activities. Scoring uses the learner's choices and enabled interaction cues, without ranking raw accuracy or absolute speed. Audio filenames and scripts describe the assets for the activity interface milestone.
+
+`scoreCheckIn` accepts normalised choices and up to eight ordinal cue buckets. Explicit choices provide the baseline, and direct ergonomic evidence protects the corresponding domain from passive blending. Consent and assistive input mode gate all passive contributions and portable buckets. Where blending applies, the passive share is capped at 25%. Confidence is a display heuristic based on evidence coverage and agreement, with wider ranges for assistive input mode and skipped audio. Persona centroids, evidence weights and confidence ranges are initial design settings for pilot review.
+
+`describeProfile` derives the optional persona, equaliser ranges and mediated strategy cards from active scores and modifiers. The predictable-variety card can be reconstructed after sharing. The self-chosen sound card requires the local explicit choice as well as the quiet-audio modifier.
+
+The schema-1 codec uses big-endian 16-bit words, with the first modifier and cue bucket in the least significant bits. CRC-16/CCITT-FALSE uses polynomial `0x1021` and initial value `0xffff`. Profile fragments contain 28 unpadded Base64URL characters and carry no name or completion date. Shared-link views label the viewing month and year. The SVG QR generator uses [Nayuki QR Code generator v1.8.0](https://github.com/nayuki/QR-Code-generator/tree/7ad95cedd8464a87f82221283612732ae4f3f305), vendored with its MIT notice and exported as a module. QR generation loads on demand in the profile view. The ZXing decoder is a test dependency until the tutor scanner is built.
+
+`npm run test:engine` covers the pack contracts, wire format, seeded round trips and scoring invariants. The browser suite verifies profile recovery and decodes the rendered SVG with ZXing. Build verification checks that each emitted route links to a compiled stylesheet at the configured base path.

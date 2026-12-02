@@ -13,14 +13,16 @@
     "typecheck": "tsc --noEmit",
     "test:build": "node scripts/verify-build.mjs",
     "test:browser": "node --test tests/browser.test.mjs",
-    "verify": "npm run typecheck && npm run build && npm run test:build && npm run test:browser"
+    "verify": "npm run typecheck && npm run test:engine && npm run build && npm run test:build && npm run test:browser",
+    "test:engine": "node --experimental-transform-types --test tests/engine.test.mjs"
   },
   "devDependencies": {
     "@types/node": "24.12.0",
     "picocolors": "file:vendor/plain-terminal-colours",
     "playwright": "1.65.2",
     "typescript": "5.9.3",
-    "vite": "7.3.8"
+    "vite": "7.3.8",
+    "zxing-wasm": "3.1.8"
   },
   "overrides": {
     "postcss": {

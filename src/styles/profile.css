@@ -1,0 +1,51 @@
+.profile-tools, .profile-results, .profile-form {
+  display: grid;
+  gap: var(--spacingL);
+}
+
+.profile-form {
+  justify-items: start;
+}
+
+.profile-form .field, .profile-results .field {
+  inline-size: min(100%, 36rem);
+}
+
+.profile-form fieldset { inline-size: 100%; }
+
+:where(.profile-tools, .profile-results) summary {
+  min-block-size: var(--controlSize);
+  padding-block: var(--spacingS);
+  color: var(--colorBrandForeground1);
+  font-weight: var(--fontWeightSemibold);
+}
+
+:where(.profile-tools, .profile-results) [role="status"]:empty { margin: 0; block-size: 0; }
+.profile-results .domain-list, .profile-results .actions { margin-block-start: 0; }
+
+.profile-form input, .profile-results input {
+  min-inline-size: var(--controlSize);
+  min-block-size: var(--controlSize);
+  inline-size: 100%;
+  padding-inline: var(--spacingM);
+  border: 1px solid var(--colorNeutralStrokeAccessible);
+  border-radius: var(--borderRadiusSmall);
+  background: var(--colorNeutralBackground1);
+}
+
+.manual-scores {
+  display: grid;
+  gap: var(--spacingL);
+  margin-block-start: var(--spacingL);
+}
+
+.manual-scores input { inline-size: 7rem; }
+
+.profile-qr {
+  inline-size: min(100%, 15rem);
+  padding: var(--spacingS);
+  background: #fff;
+  forced-color-adjust: none;
+}
+
+.profile-qr svg { display: block; inline-size: 100%; }

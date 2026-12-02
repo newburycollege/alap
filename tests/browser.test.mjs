@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader'
 
 const base = process.env.BASE_PATH ?? '/alap/'
 const routes = [
@@ -194,5 +196,104 @@ test('embedded views link to the same route and preserve its fragment', async ()
     await fullTab.waitFor()
     assert.equal(await fullTab.getAttribute('href'), source)
     assert.equal(await fullTab.getAttribute('target'), '_blank')
+  })
+})
+
+test('malformed fragments recover locally and a manually entered profile reopens from its link', async () => {
+  await withPage({ viewport: { width: 320, height: 800 } }, async page => {
+    const external = []
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.origin === baseUrl.origin) return route.continue()
+      external.push(url.href)
+      return route.abort()
+    })
+    await openRoute(page, 'profile/#p=%3Cimg%20src=x%20onerror=alert(1)%3E')
+    await page.getByText('This profile link could not be read.', { exact: false }).waitFor()
+    assert.equal(await page.locator('img[src="x"]').count(), 0)
+    await page.getByText('Enter seven scores manually', { exact: true }).click()
+    await page.getByLabel('Learning context').selectOption('sla-core')
+    const inputs = page.getByRole('spinbutton')
+    assert.equal(await inputs.count(), 7)
+    for (let index = 0; index < 7; index++) await inputs.nth(index).fill(String(20 + index * 10))
+    await page.getByRole('button', { name: 'Create profile link', exact: true }).click()
+    const heading = page.getByRole('heading', { name: 'Profile for Spanish language learning' })
+    await heading.waitFor()
+    assert.equal(await heading.evaluate(element => document.activeElement === element), true)
+    assert.equal(await page.getByText('20 of 100 (adjusted by you)').count(), 1)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), true)
+    const link = await page.getByLabel('Shareable profile link').inputValue()
+    assert.match(link, /#p=[A-Za-z0-9_-]{28}$/)
+    assert.equal(page.url(), link)
+    await page.getByLabel('ALAP profile link').fill('#p=invalid')
+    await page.getByRole('button', { name: 'Open profile', exact: true }).click()
+    await page.getByText('This profile link could not be read.', { exact: false }).waitFor()
+    assert.equal(await heading.isVisible(), true)
+    assert.equal(page.url(), link)
+
+    await page.getByRole('button', { name: 'Hide link from address bar', exact: true }).click()
+    assert.equal(page.url(), new URL('profile/', baseUrl).href)
+    assert.equal(await heading.isVisible(), true)
+    await page.reload()
+    assert.equal(await heading.isVisible(), false)
+    await page.getByLabel('ALAP profile link').fill(link)
+    await page.getByRole('button', { name: 'Open profile', exact: true }).click()
+    await heading.waitFor()
+    await page.reload()
+    await heading.waitFor()
+    assert.equal(page.url(), link)
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
+    assert.deepEqual(external, [])
+  })
+})
+
+test('the actual SVG renders a Version 6 or smaller QR code that ZXing decodes', async () => {
+  await withPage({}, async page => {
+    await openRoute(page, 'profile/')
+    await page.getByText('Enter seven scores manually', { exact: true }).click()
+    for (const input of await page.getByRole('spinbutton').all()) await input.fill('50')
+    await page.getByRole('button', { name: 'Create profile link', exact: true }).click()
+    const share = page.getByLabel('Shareable profile link')
+    await share.waitFor()
+    const link = await share.inputValue()
+    await page.getByRole('button', { name: 'Show QR code', exact: true }).click()
+
+    const picture = page.getByRole('img', { name: 'QR code for this profile link', exact: true })
+    await picture.waitFor()
+    const image = await picture.evaluate(async svg => {
+      const size = svg.viewBox.baseVal.width * 5
+      const copy = svg.cloneNode(true)
+      copy.setAttribute('width', String(size))
+      copy.setAttribute('height', String(size))
+      const blob = new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' })
+      const url = URL.createObjectURL(blob)
+      try {
+        const image = new Image()
+        image.src = url
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = size
+        canvas.height = size
+        const context = canvas.getContext('2d')
+        context.drawImage(image, 0, 0)
+        const pixels = context.getImageData(0, 0, size, size).data
+        return { size, bytes: Array.from(pixels) }
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    })
+
+    const modules = image.size / 5
+    assert.ok(modules <= 41 + 8)
+    assert.deepEqual(image.bytes.slice(0, 4), [255, 255, 255, 255])
+    const wasm = await readFile(new URL(import.meta.resolve('zxing-wasm/reader/zxing_reader.wasm')))
+    prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(wasm).buffer } })
+    const decoded = await readBarcodes({
+      data: new Uint8ClampedArray(image.bytes),
+      width: image.size,
+      height: image.size,
+    }, { formats: ['QRCode'] })
+    assert.equal(decoded.length, 1)
+    assert.equal(decoded[0].text, link)
   })
 })

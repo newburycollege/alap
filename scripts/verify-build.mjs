@@ -32,6 +32,13 @@ for (const route of routes) {
   assert.doesNotMatch(html, /<!-- shell:|<alap-icon|<script(?![^>]+\ssrc=)[^>]*>/)
   assert.ok(html.indexOf(csp[0]) < html.indexOf('<script'), `${route}: CSP must precede scripts`)
 
+  const styles = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
+  assert.ok(styles.length, `${route}: expected a compiled stylesheet`)
+  for (const [, href] of styles) {
+    assert.ok(href.startsWith(base), `${route}: stylesheet is outside ${base}`)
+    await readOutput(href.slice(base.length))
+  }
+
   const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(match => match[1])
   assert.ok(scripts.length, `${route}: expected a compiled entry`)
   const visited = new Set()
