@@ -30,7 +30,7 @@ export const cues: Record<CueId, CueRule> = {
   'TEL-05': { label: 'Rule hints were opened before trying examples', domains: { D1: [57, 70, 85] } },
   'TEL-06': { label: 'Pace or accuracy changed towards the end of this check-in', domains: { D4: [44, 34, 24] }, strong: 'SPRINT-NOVELTY' },
   'TEL-07': { label: 'Pauses or transitions were used during the check-in', domains: { D7: [55, 62, 70] } },
-  'TEL-08': { label: 'Extra context was revealed or adjusted before choosing', domains: { D1: [55, 66, 77], D6: [55, 62, 69] } },
+  'TEL-08': { label: 'Extra context was revealed, adjusted or read through glosses', domains: { D1: [55, 66, 77], D6: [55, 62, 69] } },
 }
 
 interface ModifierThreshold {

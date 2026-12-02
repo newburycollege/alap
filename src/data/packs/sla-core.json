@@ -807,7 +807,7 @@
         }
       },
       "glosses": {
-        "label": "Used English glosses",
+        "label": "Chose to keep English glosses available",
         "domains": {
           "D2": {
             "value": 68,

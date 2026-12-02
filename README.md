@@ -1,6 +1,6 @@
 # ALAP
 
-Adult Learning Acquisition Profile is a browser-based tool for exploring the conditions that help adults learn. The four public routes provide display preferences, a profile link reader and QR sharing. The two domain packs and scoring engine are ready for the check-in interface.
+Adult Learning Acquisition Profile is a browser-based tool for exploring the conditions that help adults learn. The four public routes provide display preferences, a profile link reader and QR sharing. The untimed check-in includes ten activities in both general adult and Spanish language contexts, with optional local drafts.
 
 ## Develop and verify
 
@@ -22,6 +22,8 @@ Set `CHROMIUM_EXECUTABLE` to a compatible installed Chromium to reuse it. Use `n
 
 ## GitHub Pages
 
-Set the Pages source to **GitHub Actions**. The branch root contains the Vite source templates and requires a build before publication. The workflow verifies every push and pull request. It uploads and deploys the verified `main` build only once the complete six-gate release suite is available and passes. Pages serves the four physical routes beneath `/alap/`.
+Set the Pages source to **GitHub Actions**. The branch root contains the Vite source templates and requires a build before publication. The workflow verifies every push and pull request. It uploads and deploys the verified `main` build only once the complete six-gate release suite is available and passes. An explicitly requested milestone preview can publish earlier after the implemented checks pass. Pages serves the four physical routes beneath `/alap/`.
 
 [Architecture and release gates](docs/ARCHITECTURE.md) · [Icon manifest](docs/ICON_MANIFEST.md)
+
+[Audio recording scripts and replacement guide](docs/AUDIO_MANIFEST.md)

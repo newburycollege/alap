@@ -3,32 +3,94 @@
 <head>
   <!-- shell:head -->
   <title>Strategy Check-In | ALAP</title>
-  <meta name="description" content="Explore the learning contexts for ALAP’s untimed Strategy Check-In.">
+  <meta name="description" content="Try ten untimed activities and discover the conditions that help you learn.">
 </head>
 <body>
   <!-- shell:header -->
   <main id="main-content" class="page-width inner-page narrow" tabindex="-1">
-    <a class="text-link back-link" href="../"><alap-icon name="arrow-left" /> Back to home</a>
-    <h1>Strategy Check-In</h1>
-    <p class="intro">Ten short activities will help you explore the conditions that support your learning. Allow about 7 to 10 minutes and take as long as you need.</p>
-    <div class="notice"><alap-icon name="clock" /><p>The activities are under development. You can explore the two learning contexts and see what a profile will cover.</p></div>
-    <section aria-labelledby="contexts-heading">
-      <h2 id="contexts-heading">Learning contexts</h2>
-      <div class="context-grid">
-        <article class="card">
-          <span class="icon-tile"><alap-icon name="book" /></span>
-          <h3>General adult learning</h3>
-          <p>Learning at work, in education or through independent study.</p>
-        </article>
-        <article class="card">
-          <span class="icon-tile icon-tile-blue"><alap-icon name="globe" /></span>
-          <h3>Spanish language learning</h3>
-          <p>Reading, listening and practising everyday Peninsular Spanish.</p>
-        </article>
+    <section class="check-in-setup" aria-labelledby="check-in-title" data-check-in-setup>
+      <a class="text-link back-link" href="../"><alap-icon name="arrow-left" /> Back to home</a>
+      <h1 id="check-in-title" tabindex="-1">Strategy Check-In</h1>
+      <p class="intro">Explore ten short activities in about 7 to 10 minutes, at your own pace. You can move on from any activity or pause when you need a break.</p>
+      <div class="notice draft-notice" data-draft-notice hidden>
+        <div>
+          <h2>Paused check-in</h2>
+          <p data-draft-context></p>
+          <div class="choice-row">
+            <button type="button" class="button button-primary" data-resume-draft>Resume saved check-in</button>
+            <button type="button" class="button button-subtle" data-delete-draft>Discard saved draft</button>
+          </div>
+        </div>
+      </div>
+      <form class="check-in-form" data-check-in-form hidden>
+        <fieldset class="context-options">
+          <legend>Choose a learning context</legend>
+          <div class="context-grid">
+            <label class="card context-option">
+              <input type="radio" name="pack" value="core-adult" checked>
+              <span><strong>General adult learning</strong><span>Use examples from work, education and independent study.</span></span>
+            </label>
+            <label class="card context-option">
+              <input type="radio" name="pack" value="sla-core">
+              <span><strong>Spanish language learning</strong><span>Explore everyday Peninsular Spanish with support in English.</span></span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="setup-options">
+          <legend>Choose how you take part</legend>
+          <label class="checkbox-row">
+            <input type="checkbox" name="atMode">
+            <span>I use a screen reader, keyboard-only navigation, voice control, switch access, or prefer untimed scoring.</span>
+          </label>
+          <label class="checkbox-row"><input type="checkbox" name="reduceMotion"> Reduce motion</label>
+        </fieldset>
+        <details class="activity-details privacy-options" open>
+          <summary>Privacy and local settings</summary>
+          <p>Interaction cues are optional. If enabled, this check-in uses actions such as revising a choice, replaying audio or taking a pause. Timing compares activities within your own check-in. Cues stay on this device unless you share the summary in your profile link.</p>
+          <label class="checkbox-row"><input type="checkbox" name="telemetry"> Include local interaction cues</label>
+          <p class="small muted" data-at-note hidden>Untimed scoring is on, so interaction cues are excluded.</p>
+          <label class="checkbox-row"><input type="checkbox" name="disableStorage" checked> Disable local browser storage for this check-in</label>
+          <p class="small muted">Turn this off if you want to save a draft when you pause. Saving uses this browser and replaces any earlier ALAP draft.</p>
+        </details>
+        <div class="choice-row">
+          <button type="submit" class="button button-primary">Start check-in</button>
+          <a class="text-link" href="../profile/">See what a profile covers <alap-icon name="arrow-right" /></a>
+        </div>
+      </form>
+      <noscript><p>Enable JavaScript to try the check-in. You can read about the learning profile without it.</p><a href="../profile/">See what a profile covers</a></noscript>
+    </section>
+    <section class="task-screen" aria-labelledby="activity-heading" data-task-screen hidden>
+      <div class="progress-head">
+        <strong data-step></strong>
+        <span class="small muted" data-remaining></span>
+      </div>
+      <progress aria-label="Check-in progress" min="0" max="10" data-progress></progress>
+      <h2 id="activity-heading" class="activity-heading" tabindex="-1"></h2>
+      <p data-activity-instructions></p>
+      <details class="activity-details" data-why>
+        <summary>Why this matters</summary>
+        <p data-activity-why></p>
+      </details>
+      <div class="activity-body" data-activity></div>
+      <div class="task-actions" aria-label="Check-in actions">
+        <button class="button button-secondary" type="button" data-back><alap-icon name="arrow-left" /> Back</button>
+        <button class="button button-secondary" type="button" data-undo>Undo</button>
+        <button class="button button-primary task-next" type="button" data-next>Continue</button>
+        <button class="button button-subtle" type="button" data-pause>Pause &amp; save draft</button>
       </div>
     </section>
-    <a class="button button-primary" href="../profile/">See what a profile covers <alap-icon name="arrow-right" /></a>
+    <section class="pause-screen" aria-labelledby="pause-heading" data-pause-screen hidden>
+      <h2 id="pause-heading" tabindex="-1">Check-in paused</h2>
+      <p data-pause-note></p>
+      <div class="choice-row">
+        <button class="button button-primary" type="button" data-resume>Continue check-in</button>
+        <button class="button button-secondary" type="button" data-save-now hidden>Save draft on this device</button>
+        <a class="text-link" href="../" data-exit-pause hidden>Return home</a>
+      </div>
+    </section>
+    <p class="check-in-status" role="status" aria-atomic="true" data-check-in-status></p>
   </main>
   <!-- shell:footer -->
+  <script type="module" src="/src/assess/page.ts"></script>
 </body>
 </html>

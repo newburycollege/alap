@@ -11,6 +11,7 @@ export interface CheckIn {
   flags: Flags
   choices: Partial<Record<TaskId, readonly string[]>>
   cues?: Partial<Record<CueId, Bucket>>
+  highGlossUptake?: boolean
 }
 
 export const maximumPassiveWeight = 0.25
@@ -130,7 +131,8 @@ export function scoreCheckIn(input: CheckIn) {
       const { domain: { score }, hasEvidence } = summary[domainIds.indexOf(domain)]
       return hasEvidence && score >= (atLeast ?? 0) && score <= (atMost ?? 100)
     })
-    return thresholdReached || observations.some(cue => cue.bucket === 3 && cue.strong === id)
+    const glossCue = id === 'LEX-GLOSS' && flags.telemetryOptIn && !flags.atMode && input.highGlossUptake
+    return thresholdReached || glossCue || observations.some(cue => cue.bucket === 3 && cue.strong === id)
   })
 
   const profile: PortableProfile = {

@@ -74,7 +74,13 @@ function initialiseSettings() {
   disableStorage.checked = saved === null
   open.hidden = false
 
-  open.addEventListener('click', () => dialog.showModal())
+  open.addEventListener('click', () => {
+    const current = document.documentElement.dataset
+    surface.value = surfaces.includes(current.surface as Preferences['surface']) ? current.surface! : 'system'
+    typeface.value = fonts.includes(current.typeface as Preferences['typeface']) ? current.typeface! : 'system'
+    reduceMotion.checked = current.motion === 'reduced'
+    dialog.showModal()
+  })
   dialog.querySelectorAll('[data-close-settings]').forEach(button => {
     button.addEventListener('click', () => dialog.close())
   })
