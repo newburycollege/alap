@@ -43,8 +43,22 @@
 .task-screen progress {
   inline-size: 100%;
   block-size: .5rem;
-  accent-color: var(--colorBrandBackground);
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--colorTrack);
 }
+.task-screen progress::-webkit-progress-bar { background: var(--colorTrack); }
+.task-screen progress::-webkit-progress-value {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--colorBrandBackground), var(--colorBrandGradientEnd));
+}
+.task-screen progress::-moz-progress-bar {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--colorBrandBackground), var(--colorBrandGradientEnd));
+}
+
 .activity-heading {
   font-size: clamp(1.75rem, 1.45rem + 1.8vw, 2.75rem);
   letter-spacing: -.025em;
@@ -200,4 +214,8 @@
     outline-offset: -3px;
   }
   .match-lines path { stroke: CanvasText; }
+  .task-screen progress { border: 1px solid CanvasText; }
+  .task-screen progress::-webkit-progress-bar { background: Canvas; }
+  .task-screen progress::-webkit-progress-value { background: Highlight; forced-color-adjust: none; }
+  .task-screen progress::-moz-progress-bar { background: Highlight; forced-color-adjust: none; }
 }

@@ -1,5 +1,5 @@
 import { decodeProfile, decodeProfileLink, encodeProfile } from './codec.ts'
-import { cueIds, domains, emptyBuckets, mapDomains, packIds, type PortableProfile } from './model.ts'
+import { cueIds, domains, emptyBuckets, mapDomains, packIds, type DomainId, type DomainScore, type PortableProfile } from './model.ts'
 import '../styles/profile.css'
 
 const tools = document.querySelector<HTMLElement>('[data-profile-tools]')!
@@ -8,11 +8,13 @@ const linkForm = document.querySelector<HTMLFormElement>('[data-link-form]')!
 const linkInput = linkForm.querySelector<HTMLInputElement>('#profile-link')!
 const manualForm = document.querySelector<HTMLFormElement>('[data-manual-form]')!
 const manualScores = manualForm.querySelector<HTMLElement>('[data-manual-scores]')!
+const intro = document.querySelector<HTMLElement>('[data-profile-intro]')!
 const result = document.querySelector<HTMLElement>('[data-profile-result]')!
 const heading = result.querySelector<HTMLElement>('#profile-result-heading')!
 const viewedDate = result.querySelector<HTMLElement>('[data-profile-date]')!
 const persona = result.querySelector<HTMLElement>('[data-profile-persona]')!
 const domainList = result.querySelector<HTMLElement>('[data-profile-domains]')!
+const guide = document.querySelector<HTMLElement>('[data-profile-guide]')!
 const strategySection = result.querySelector<HTMLElement>('[data-profile-strategies]')!
 const strategyList = strategySection.querySelector<HTMLElement>('[data-profile-strategy-list]')!
 const observations = result.querySelector<HTMLDetailsElement>('[data-profile-observations]')!
@@ -53,6 +55,8 @@ tools.hidden = false
 function resetDisplay() {
   displayRequest++
   result.hidden = true
+  intro.hidden = false
+  guide.hidden = false
   qrPanel.hidden = true
   qrPanel.replaceChildren()
   qrStatus.textContent = ''
@@ -68,6 +72,43 @@ function listItem(text: string): HTMLLIElement {
   const item = document.createElement('li')
   item.textContent = text
   return item
+}
+
+function domainBar({ id, score, calibrated }: DomainScore & { id: DomainId }) {
+  const row = document.createElement('li')
+  row.dataset.domainTone = id
+  const disclosure = document.createElement('details')
+  disclosure.className = 'profile-bar'
+  const summary = document.createElement('summary')
+  const title = document.createElement('span')
+  title.className = 'profile-bar-title'
+  title.textContent = domains[id].name
+  const value = document.createElement('span')
+  value.className = 'profile-bar-score'
+  value.textContent = `${score} of 100${calibrated ? ' (adjusted by you)' : ''}`
+  const chevron = document.createElement('span')
+  chevron.className = 'profile-bar-chevron'
+  chevron.setAttribute('aria-hidden', 'true')
+
+  const plot = document.createElement('span')
+  plot.className = 'profile-bar-plot'
+  plot.setAttribute('aria-hidden', 'true')
+  plot.style.setProperty('--score', `${score}%`)
+  const poles = document.createElement('span')
+  poles.className = 'profile-bar-poles'
+  const low = document.createElement('span')
+  low.textContent = domains[id].lower
+  const high = document.createElement('span')
+  high.textContent = domains[id].upper
+  poles.append(low, high)
+  summary.append(title, value, chevron, plot, poles)
+
+  const description = document.createElement('p')
+  description.className = 'profile-bar-description'
+  description.textContent = guide.querySelector(`[data-domain-description="${id}"]`)?.textContent ?? ''
+  disclosure.append(summary, description)
+  row.append(disclosure)
+  return row
 }
 
 async function showProfile(profile: PortableProfile, focus: boolean) {
@@ -92,21 +133,15 @@ async function showProfile(profile: PortableProfile, focus: boolean) {
     persona.textContent = summary
       ? `Wayfinder metaphor: ${summary.primary.title}${summary.secondary ? `, with ${summary.secondary.title} resonance` : ''}.`
       : ''
-    domainList.replaceChildren(...layers.equaliser.map(({ id, score, calibrated }) => {
-      const row = document.createElement('div')
-      const label = document.createElement('dt')
-      const value = document.createElement('dd')
-      label.textContent = domains[id].name
-      value.textContent = `${score} of 100${calibrated ? ' (adjusted by you)' : ''}`
-      row.append(label, value)
-      return row
-    }))
+    domainList.replaceChildren(...layers.equaliser.map(domainBar))
 
     strategyList.replaceChildren(...[...layers.conflicts, ...layers.strategies].map(({ title, personal }) => listItem(`${title}. ${personal}`)))
     strategySection.hidden = strategyList.childElementCount === 0
     observationList.replaceChildren(...cueIds.flatMap((id, index) => profile.buckets[index] ? [listItem(cues[id].label)] : []))
     observations.hidden = observationList.childElementCount === 0
     result.hidden = false
+    intro.hidden = true
+    guide.hidden = true
     if (focus) heading.focus()
   } catch {
     if (request === displayRequest) status.textContent = 'The profile view could not load. Try opening the link again.'

@@ -30,6 +30,7 @@
   --colorNeutralStrokeAccessible: #626e80;
   --colorBrandBackground: #2856a3;
   --colorBrandBackgroundHover: #204583;
+  --colorBrandGradientEnd: #524da5;
   --colorBrandForeground1: #244778;
   --colorNeutralForegroundOnBrand: #fff;
   --colorBrandBackgroundSubtle: #e8eef9;
@@ -44,7 +45,6 @@
   --colorArtHighlight: #f7f9fd;
   --colorArtInk: #7e96bd;
   --colorTrack: #e4eaf4;
-  --colorTrackFill: #8eaad6;
   --shadow2: 0 2px 5px rgb(28 44 74 / 5%), 0 1px 2px rgb(28 44 74 / 4%);
   --shadow16: 0 18px 42px rgb(28 44 74 / 13%), 0 4px 12px rgb(28 44 74 / 6%);
   --fontFamilyBase: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
@@ -96,6 +96,7 @@
     --colorNeutralStrokeAccessible: #a6b3c8;
     --colorBrandBackground: #aec9f7;
     --colorBrandBackgroundHover: #c7dafb;
+    --colorBrandGradientEnd: #c7bdf5;
     --colorBrandForeground1: #b2cdfa;
     --colorNeutralForegroundOnBrand: #182740;
     --colorBrandBackgroundSubtle: #293752;
@@ -109,7 +110,6 @@
     --colorArtHighlight: #313e57;
     --colorArtInk: #7086b0;
     --colorTrack: #37435c;
-    --colorTrackFill: #748fc4;
   }
 }
 
@@ -124,6 +124,7 @@
   --colorNeutralStrokeAccessible: #a6b3c8;
   --colorBrandBackground: #aec9f7;
   --colorBrandBackgroundHover: #c7dafb;
+  --colorBrandGradientEnd: #c7bdf5;
   --colorBrandForeground1: #b2cdfa;
   --colorNeutralForegroundOnBrand: #182740;
   --colorBrandBackgroundSubtle: #293752;
@@ -137,7 +138,6 @@
   --colorArtHighlight: #313e57;
   --colorArtInk: #7086b0;
   --colorTrack: #37435c;
-  --colorTrackFill: #748fc4;
 }
 
 :root[data-typeface="lexend"] { --fontFamilyReading: Lexend, var(--fontFamilyBase); }
@@ -147,4 +147,33 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root { --durationFast: 0ms; }
+}
+
+/* Domain colours identify categories. The same hue spans both sides of a bar. */
+[data-domain-tone="D1"] { --domain-light: #285caa; --domain-dark: #9abdff; }
+[data-domain-tone="D2"] { --domain-light: #7650ad; --domain-dark: #cbb0f3; }
+[data-domain-tone="D3"] { --domain-light: #146b96; --domain-dark: #88cce9; }
+[data-domain-tone="D4"] { --domain-light: #884788; --domain-dark: #e2afe3; }
+[data-domain-tone="D5"] { --domain-light: #236f72; --domain-dark: #8dcfd1; }
+[data-domain-tone="D6"] { --domain-light: #a14772; --domain-dark: #f0a9cf; }
+[data-domain-tone="D7"] { --domain-light: #875638; --domain-dark: #e4ba9c; }
+
+[data-domain-tone] { --domain-ink: var(--domain-light); }
+
+:root[data-surface="dark"] [data-domain-tone] { --domain-ink: var(--domain-dark); }
+
+@media (prefers-color-scheme: dark) {
+  :is(:root:not([data-surface]), :root[data-surface="system"]) [data-domain-tone] {
+    --domain-ink: var(--domain-dark);
+  }
+}
+
+@supports (color: color-mix(in srgb, black, white)) {
+  [data-domain-tone] {
+    --domain-wash: color-mix(in srgb, var(--domain-ink) 9%, var(--colorNeutralBackground1));
+    --domain-rail: linear-gradient(100deg,
+      color-mix(in srgb, var(--domain-ink) 26%, var(--colorNeutralBackground1)),
+      color-mix(in srgb, var(--domain-ink) 52%, var(--colorNeutralBackground1)) 49%,
+      color-mix(in srgb, var(--domain-ink) 26%, var(--colorNeutralBackground1)));
+  }
 }

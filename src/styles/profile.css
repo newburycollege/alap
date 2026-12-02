@@ -21,7 +21,7 @@
 }
 
 :where(.profile-tools, .profile-results) [role="status"]:empty { margin: 0; block-size: 0; }
-.profile-results .domain-list, .profile-results .actions { margin-block-start: 0; }
+.profile-results .actions { margin-block-start: 0; }
 
 .profile-form input, .profile-results input {
   min-inline-size: var(--controlSize);
@@ -49,3 +49,124 @@
 }
 
 .profile-qr svg { display: block; inline-size: 100%; }
+
+.profile-result-header {
+  display: grid;
+  gap: var(--spacingS);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusLarge);
+  background: linear-gradient(122deg, var(--colorBrandBackgroundSubtle), var(--colorNeutralBackground1) 58%, var(--colorBlueBackgroundSubtle));
+}
+.profile-result-header h2 { color: var(--colorBrandForeground1); }
+.profile-reading { display: grid; gap: var(--spacingS); }
+
+.profile-bars {
+  display: grid;
+  gap: var(--spacingM);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-bar {
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground1);
+}
+.profile-bar[open] {
+  border-color: var(--domain-ink);
+  background: var(--domain-wash, var(--colorNeutralBackground1));
+}
+.profile-bar summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--spacingM);
+  align-items: center;
+  gap: var(--spacingM) var(--spacingS);
+  padding: var(--spacingL);
+  border-radius: var(--borderRadiusMedium);
+  color: var(--colorNeutralForeground1);
+}
+.profile-bar summary::-webkit-details-marker { display: none; }
+.profile-bar summary:hover { background-color: var(--domain-wash, var(--colorNeutralBackground3)); }
+
+.profile-bar-title { overflow-wrap: anywhere; }
+.profile-bar-score {
+  border: 1px solid transparent;
+  border-radius: var(--borderRadiusSmall);
+  padding: var(--spacingXS) var(--spacingS);
+  background: var(--domain-wash, var(--colorNeutralBackground3));
+  color: var(--domain-ink);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.profile-bar-chevron {
+  justify-self: center;
+  inline-size: .5rem;
+  block-size: .5rem;
+  margin-block-start: -.25rem;
+  border: solid var(--domain-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform var(--durationFast) var(--curveEasyEase);
+}
+.profile-bar[open] .profile-bar-chevron { transform: translateY(.25rem) rotate(225deg); }
+
+.profile-bar-plot, .profile-bar-poles { grid-column: 1 / -1; }
+.profile-bar-plot {
+  position: relative;
+  display: block;
+  block-size: 10px;
+  margin-inline: 8px;
+  border-radius: 8px;
+  background: var(--domain-rail, var(--colorTrack));
+}
+.profile-bar-plot::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--score);
+  transform: translate(-50%, -50%);
+  inline-size: 14px;
+  block-size: 20px;
+  border: 2px solid var(--colorNeutralBackground1);
+  border-radius: 7px;
+  background: var(--domain-ink);
+  box-shadow: 0 0 0 1px var(--domain-ink);
+}
+.profile-bar-poles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--spacingM);
+  color: var(--colorNeutralForeground2);
+  font-size: .875rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.profile-bar-poles span:last-child { text-align: end; }
+
+.profile-bar-description {
+  max-inline-size: none;
+  margin: 0 var(--spacingL) var(--spacingL);
+  padding-block-start: var(--spacingS);
+  border-block-start: 1px solid var(--colorNeutralStroke1);
+}
+
+@media (max-width: 31rem) {
+  .profile-results { padding: var(--spacingM); }
+  .profile-bar summary {
+    grid-template-columns: minmax(0, 1fr) var(--spacingM);
+    gap: var(--spacingS);
+  }
+  .profile-bar-score { grid-column: 1; justify-self: start; text-align: start; }
+  .profile-bar-chevron { grid-area: 1 / 2; }
+  .profile-bar-plot { margin-block: var(--spacingXS); }
+}
+
+@media (forced-colors: active) {
+  .profile-bar-score { border-color: CanvasText; }
+  .profile-bar-plot { border: 1px solid CanvasText; }
+  .profile-bar-plot::after { background: CanvasText; border-color: Canvas; forced-color-adjust: none; }
+  .profile-bar-chevron { border-color: ButtonText; }
+}
