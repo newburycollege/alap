@@ -64,9 +64,9 @@ function refreshDraft() {
   if (draft) draftContext.textContent = `${packs[draft.packId].context}, step ${draft.step + 1} of ${taskIds.length}.`
 }
 
-function focusHeading(element: HTMLElement) {
-  element.focus()
-  element.scrollIntoView({ block: 'start' })
+function focusHeading(element: HTMLElement, scrollTarget = element) {
+  element.focus({ preventScroll: true })
+  scrollTarget.scrollIntoView({ block: 'start' })
 }
 
 function restoreReadingPreferences() {
@@ -140,7 +140,7 @@ function renderActivity(focus = false) {
     record: (event: CueEvent, amount?: number) => cues.record(event, amount),
     onLeave: cleanup => cleanups.push(cleanup),
   })
-  if (focus) focusHeading(heading)
+  if (focus) focusHeading(heading, screen)
   else if (previousFocus) document.getElementById(previousFocus)?.focus({ preventScroll: true })
 }
 

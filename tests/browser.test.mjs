@@ -333,6 +333,8 @@ test('the general check-in supports keyboard choices, local draft resume and a c
     await page.getByRole('button', { name: 'Start check-in' }).click()
 
     await assessmentStep(page, 1)
+    const stepLabel = await page.getByText('Step 1 of 10', { exact: true }).boundingBox()
+    assert.ok(stepLabel && stepLabel.y >= 0 && stepLabel.y < 800, 'Activity focus keeps the progress rail visible')
     assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced')
     assert.equal(await page.locator('#activity-heading').evaluate(heading => document.activeElement === heading), true)
     await page.locator('#diff-value').focus()

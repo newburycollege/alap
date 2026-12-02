@@ -1,6 +1,5 @@
-.inner-page :where(.check-in-setup, .task-screen, .pause-screen, .timeline-slot) {
-  margin-block: 0;
-}
+.inner-page :is(.check-in-setup, .task-screen, .pause-screen) { margin-block: 0; }
+.task-screen { scroll-margin-block-start: var(--spacingL); }
 
 .check-in-form, .task-screen, .pause-screen, .activity-body, .activity-list, .reading-controls {
   display: grid;
