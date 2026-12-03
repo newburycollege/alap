@@ -2,64 +2,68 @@ import { button, choiceGroup, details, element, labelledGroup, pressedButton, se
 
 export function cloze(ctx: Activity) {
   const task = ctx.pack.tasks.M03
-  const bank = labelledGroup('Word bank')
-  const chips = element('div', undefined, 'choice-row')
-  for (const word of task.bank) {
-    const chip = pressedButton(word.label, ctx.get('chip') === word.id, () => ctx.change('chip', word.id), `word-${word.id}`)
-    chip.lang = ctx.pack.language
-    chips.append(chip)
-  }
-  bank.append(chips)
-  const passage = element('ol', undefined, 'cloze-passage')
-  const glossKeys = Object.keys(task.glosses).sort((a, b) => b.length - a.length)
+  const index = ctx.panel
+  const item = task.passage[index]
+  const selected = task.bank.find(word => word.id === ctx.get(item.gap))
+  const sentence = element('div', undefined, 'cloze-sentence')
+  sentence.lang = ctx.pack.language
+  const glossKeys = Object.keys(task.glosses).sort((first, second) => second.length - first.length)
   const glossPattern = glossKeys.length
     ? new RegExp(`(${glossKeys.map(key => key.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gu') : null
+  const gloss = element('p', undefined, 'word-hint')
+  gloss.setAttribute('role', 'status')
+  gloss.hidden = true
+  let glossControl = 0
 
-  function appendText(target: HTMLElement, text: string) {
+  function appendText(text: string) {
     const pieces = glossPattern ? text.split(glossPattern) : [text]
-    for (const [index, piece] of pieces.entries()) {
+    for (const piece of pieces) {
       if (Object.hasOwn(task.glosses, piece)) {
         const trigger = button(piece, () => {
           const used = ctx.list('glosses')
           if (!used.includes(piece) && ctx.record('gloss')) ctx.change('glosses', [...used, piece], false)
-          ctx.announce(`${piece}: ${task.glosses[piece]}`)
-        }, `gloss-${target.dataset.gap}-${index}-${target.childElementCount}`)
+          gloss.hidden = false
+          gloss.textContent = `${piece} means ${task.glosses[piece]}.`
+        }, `gloss-${item.gap}-${++glossControl}`)
         trigger.classList.add('gloss-button')
-        trigger.setAttribute('aria-label', `English gloss for ${piece}`)
-        target.append(trigger)
-      } else target.append(document.createTextNode(piece))
+        trigger.setAttribute('aria-label', `English meaning of ${piece}`)
+        sentence.append(trigger)
+      } else sentence.append(document.createTextNode(piece))
     }
   }
 
-  for (const [index, item] of task.passage.entries()) {
-    const row = element('li')
-    const sentence = element('div', undefined, 'cloze-sentence')
-    sentence.lang = ctx.pack.language
-    sentence.dataset.gap = item.gap
-    const selected = task.bank.find(word => word.id === ctx.get(item.gap))
-    const place = (word: string) => {
-      ctx.change(item.gap, word)
-      ctx.announce(word ? `Gap ${index + 1} updated.` : `Gap ${index + 1} cleared.`)
-    }
-    appendText(sentence, item.before)
-    const gap = button(selected?.label ?? `Gap ${index + 1}`, () => {
-      if (ctx.get('chip')) place(ctx.get('chip'))
-      else ctx.announce('Select a word from the bank first, or use the list below.')
-    }, `place-${item.gap}`)
-    if (!selected) gap.lang = 'en-GB'
-    gap.setAttribute('aria-label', `Place selected word in gap ${index + 1}${selected ? `, currently ${selected.label}` : ''}`)
-    sentence.append(gap)
-    appendText(sentence, item.after)
-    const field = selectField(`select-${item.gap}`, `Word for gap ${index + 1}`, task.bank, selected?.id ?? '', place, 'Empty')
-    for (const option of field.querySelectorAll('option')) if (option.value) option.lang = ctx.pack.language
-    row.append(sentence, field)
-    passage.append(row)
+  function choose(word: string) {
+    ctx.change(item.gap, word)
+    const chosen = task.bank.find(option => option.id === word)
+    ctx.announce(chosen ? `Blank filled with ${chosen.label}.` : 'Blank cleared.')
   }
-  ctx.root.append(bank, passage, choiceGroup(ctx, 'strategy', 'How did you work through the passage?', task.strategies))
-  if (glossKeys.length) {
-    const picked = ctx.get('glossSupport') === 'yes'
-    ctx.root.append(pressedButton('Keep English glosses available', picked, () =>
-      ctx.change('glossSupport', picked ? '' : 'yes'), 'prefer-glosses'))
+
+  appendText(item.before)
+  const blank = element('span', selected?.label ?? '…', 'cloze-blank')
+  if (!selected) blank.setAttribute('aria-label', 'blank')
+  sentence.append(blank)
+  appendText(item.after)
+  const bank = labelledGroup(`Blank ${index + 1} of ${task.passage.length}`, 'word-bank')
+  const chips = element('div', undefined, 'choice-row')
+  for (const word of task.bank) {
+    const chip = pressedButton(word.label, selected?.id === word.id, () => choose(word.id), `word-${word.id}`)
+    chip.lang = ctx.pack.language
+    chips.append(chip)
+  }
+  const field = selectField(`select-${item.gap}`, `Word for blank ${index + 1}`, task.bank, selected?.id ?? '', choose, 'Empty')
+  for (const option of field.querySelectorAll('option')) if (option.value) option.lang = ctx.pack.language
+  const alternate = details('Choose from a list', field)
+  alternate.open = ctx.get('use-list') === 'yes'
+  alternate.addEventListener('toggle', () => ctx.change('use-list', alternate.open ? 'yes' : '', false))
+  bank.append(sentence, gloss, chips, alternate)
+  ctx.root.append(bank)
+  if (index === task.passage.length - 1 && (selected || ctx.get('strategy'))) {
+    ctx.root.append(choiceGroup(ctx, 'strategy', 'How did you do it?', task.strategies))
+    if (glossKeys.length) {
+      const picked = ctx.get('glossSupport') === 'yes'
+      ctx.root.append(pressedButton('Keep English meanings handy', picked, () =>
+        ctx.change('glossSupport', picked ? '' : 'yes'), 'prefer-glosses'))
+    }
   }
 }
 
@@ -68,8 +72,8 @@ export function timeline(ctx: Activity) {
   const allowed = new Set(task.tiles.map(tile => tile.id))
   const current = ctx.list('slots')
   const slots = task.slots.map((_, index) => allowed.has(current[index]) ? current[index] : '')
-  const tiles = labelledGroup('Activity tiles')
-  const tileRow = element('div', undefined, 'choice-row')
+  const tiles = labelledGroup('Pick an activity')
+  const tileRow = element('div', undefined, 'choice-row timeline-choices')
   for (const tile of task.tiles) {
     const option = pressedButton(tile.label, ctx.get('tile') === tile.id, () => ctx.change('tile', tile.id), `tile-${tile.id}`)
     option.draggable = true
@@ -80,7 +84,7 @@ export function timeline(ctx: Activity) {
     tileRow.append(option)
   }
   tiles.append(tileRow)
-  const schedule = labelledGroup('Study timeline', 'activity-list')
+  const schedule = labelledGroup('Your hour', 'activity-list')
 
   function place(index: number, tile: string) {
     if (!allowed.has(tile)) {
@@ -140,7 +144,7 @@ export function timeline(ctx: Activity) {
       up.disabled = index === 0
       down.disabled = index === slots.length - 1
       actions.append(up, down, remove)
-      slot.append(actions)
+      slot.append(details('Move or remove', actions))
     }
     schedule.append(slot)
   }
@@ -153,6 +157,7 @@ export function matching(ctx: Activity) {
   const task = ctx.pack.tasks.M05
   const ns = 'http://www.w3.org/2000/svg'
   task.rounds.forEach((round, index) => {
+    if (index !== ctx.panel) return
     const roundKey = `match-${index}`
     const group = labelledGroup(`Round ${index + 1} of 2`)
     const board = element('div', undefined, 'match-board')
@@ -167,8 +172,14 @@ export function matching(ctx: Activity) {
     const prompts = new Map<string, HTMLButtonElement>()
     const meanings = new Map<string, HTMLElement>()
     for (const option of round.prompts) {
-      const control = pressedButton(option.label, active.id === option.id, () => ctx.change(roundKey + '-prompt', option.id), `${roundKey}-${option.id}`)
+      const control = pressedButton('', active.id === option.id, () => ctx.change(roundKey + '-prompt', option.id), `${roundKey}-${option.id}`)
       control.lang = ctx.pack.language
+      if (option.glyph) {
+        const symbol = element('span', option.glyph, 'match-glyph')
+        symbol.setAttribute('aria-hidden', 'true')
+        control.append(symbol)
+      }
+      control.append(element('span', option.label))
       const paired = round.meanings.find(meaning => meaning.id === ctx.get(`${roundKey}-${option.id}`))
       if (paired) control.setAttribute('aria-label', `${option.label}, paired with ${paired.label}`)
       prompts.set(option.id, control)
@@ -194,7 +205,7 @@ export function matching(ctx: Activity) {
     answersCol.append(pairControls)
     board.append(promptCol, connector, answersCol)
     const example = round.meanings.find(meaning => meaning.id === round.pairs[round.prompts[0].id])
-    group.append(board, details('Worked example pair 1', element('p', `${round.prompts[0].label} means ${example?.label}.`)))
+    group.append(board, details('Show me a pair', element('p', `${round.prompts[0].label} means ${example?.label}.`)))
     ctx.root.append(group)
     const observer = new ResizeObserver(() => {
       const area = connector.getBoundingClientRect()
@@ -219,5 +230,7 @@ export function matching(ctx: Activity) {
     ctx.onLeave(() => observer.disconnect())
   })
 
-  ctx.root.append(choiceGroup(ctx, 'strategy', 'What helps you start a matching activity?', task.strategies))
+  if (ctx.panel === task.rounds.length - 1) {
+    ctx.root.append(choiceGroup(ctx, 'strategy', 'What helps you start?', task.strategies))
+  }
 }

@@ -11,6 +11,7 @@ export interface Session {
   id: string
   packId: PackId
   step: number
+  panel?: number
   atMode: boolean
   telemetryOptIn: boolean
   allowStorage: boolean
@@ -36,6 +37,7 @@ export function readDraft(): Session | null {
     const draft = JSON.parse(raw) as Session
     if (draft.version !== 1 || typeof draft.id !== 'string' || !packIds.includes(draft.packId) ||
       !Number.isInteger(draft.step) || draft.step < 0 || draft.step >= taskIds.length ||
+      (draft.panel !== undefined && (!Number.isInteger(draft.panel) || draft.panel < 0 || draft.panel > 2)) ||
       typeof draft.atMode !== 'boolean' || typeof draft.telemetryOptIn !== 'boolean' ||
       draft.allowStorage !== true || typeof draft.reduceMotion !== 'boolean' ||
       typeof draft.answers !== 'object' || !draft.answers ||

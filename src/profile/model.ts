@@ -44,13 +44,13 @@ interface Domain {
 }
 
 export const domains: Record<DomainId, Domain> = {
-  D1: { name: 'Patterns and rules', lower: 'Context and discovery first', upper: 'Explicit rules first' },
-  D2: { name: 'Information load', lower: 'Several streams at once', upper: 'Small chunks and examples' },
-  D3: { name: 'Sound, print and pace', lower: 'Fast, print first', upper: 'Adjustable pace and formats' },
-  D4: { name: 'Focus and rhythm', lower: 'Short, varied sprints', upper: 'Predictable, sustained blocks' },
-  D5: { name: 'Learning environment', lower: 'Comfort with stimulation', upper: 'Quiet, low-glare space' },
-  D6: { name: 'Communication and feedback', lower: 'Live, direct feedback', upper: 'Rehearsed participation and framed feedback' },
-  D7: { name: 'Study routines', lower: 'Self-directed routines', upper: 'External prompts and structure' },
+  D1: { name: 'Finding patterns', lower: 'Try it first', upper: 'See the steps first' },
+  D2: { name: 'New information', lower: 'A few things at once', upper: 'One thing at a time' },
+  D3: { name: 'Reading and listening', lower: 'Read at full pace', upper: 'Change the speed or format' },
+  D4: { name: 'Staying focused', lower: 'Short, varied bursts', upper: 'Longer, steady stretches' },
+  D5: { name: 'Where you learn', lower: 'Some activity around me', upper: 'Quiet, gentle lighting' },
+  D6: { name: 'Speaking and getting help', lower: 'Talk it through on the spot', upper: 'Time to think first' },
+  D7: { name: 'Study plans', lower: 'Make my own plan', upper: 'Use prompts and a plan' },
 }
 
 export function mapDomains<T>(map: (id: DomainId, index: number) => T): Seven<T> {

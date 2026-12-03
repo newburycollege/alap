@@ -33,7 +33,7 @@ function player(ctx: Activity, name: string, onFirstPlay?: () => void, measureRe
       replay.disabled = false
     } catch (error) {
       if (ticket === request && !(error instanceof DOMException && error.name === 'AbortError')) {
-        ctx.announce('The recording could not play. You can use the transcript or visual option.')
+        ctx.announce('The clip couldn’t play. You can read the words instead.')
       }
     }
   }
@@ -78,7 +78,7 @@ function transcript(ctx: Activity, audio: HTMLAudioElement, script: string, file
   const checkbox = element('input')
   checkbox.type = 'checkbox'
   checkbox.id = `captions-${id}`
-  label.append(checkbox, document.createTextNode('Show captions during playback'))
+  label.append(checkbox, document.createTextNode('Show captions'))
   const captions = element('p', undefined, 'captions')
   captions.lang = ctx.pack.language
   captions.hidden = true
@@ -108,7 +108,7 @@ function transcript(ctx: Activity, audio: HTMLAudioElement, script: string, file
   for (const event of ['play', 'ended', 'emptied']) audio.addEventListener(event, synchronise)
   const text = element('p', script)
   text.lang = ctx.pack.language
-  const disclosure = details('Read transcript', text)
+  const disclosure = details('Read the words', text)
   disclosure.addEventListener('toggle', () => {
     if (disclosure.open) ctx.record('transcript')
   })
@@ -118,16 +118,11 @@ function transcript(ctx: Activity, audio: HTMLAudioElement, script: string, file
 
 export function listening(ctx: Activity) {
   const data = ctx.pack.tasks.M06
-  ctx.root.append(choiceGroup(ctx, 'headphones', data.headphoneCheck, [
-    { id: 'yes', label: 'Yes' }, { id: 'no', label: 'No or unsure' },
-  ]))
-  if (ctx.get('headphones') === 'no') {
-    ctx.root.append(element('p', 'Use the visual option if the sound or setting is uncomfortable.', 'muted'))
-  }
   const skipped = ctx.get('skip') === 'yes'
-  ctx.root.append(pressedButton('Skip audio (use visual alternative)', skipped, () =>
-    ctx.change('skip', skipped ? '' : 'yes'), 'skip-audio'))
-  const comfort = labelledGroup('Which sound settings help?')
+  const mode = pressedButton(skipped ? 'Listen instead' : 'Read instead', skipped, () =>
+    ctx.change('skip', skipped ? '' : 'yes'), 'skip-audio')
+
+  const comfort = labelledGroup('What helps you hear?')
   const comfortRow = element('div', undefined, 'choice-row')
   for (const option of data.acoustics.choices) {
     const selection = ctx.list('comfort')
@@ -135,57 +130,78 @@ export function listening(ctx: Activity) {
       ctx.change('comfort', toggleValue(selection, option.id)), `comfort-${option.id}`))
   }
   comfort.append(comfortRow)
+
   if (skipped) {
     const script = element('p', data.visual.script, 'practice-reading')
     script.lang = ctx.pack.language
-    ctx.root.append(script, choiceGroup(ctx, 'visual-gist', 'What is the main idea?', data.visual.gist), comfort)
+    ctx.root.append(script, choiceGroup(ctx, 'visual-gist', 'What happened?', data.visual.gist), comfort, mode)
     return
   }
 
-  const speed = labelledGroup('Clip A. Speech at different speeds', 'activity-list')
-  const speeds = element('div', undefined, 'choice-row')
-  const clipA = player(ctx, 'speed clip', () => ctx.change('played', 'yes', false), true)
-  clipA.setSource(data.speed.file)
-  const initial = data.speeds.find(option => option.id === ctx.get('rate')) ?? data.speeds.find(option => option.value === 1)!
-  clipA.setRate(initial.value)
-  for (const rate of data.speeds) {
-    speeds.append(pressedButton(rate.label, rate.id === initial.id, () => {
-      if (ctx.get('rate', initial.id) !== rate.id && rate.value <= .85) ctx.record('slow')
-      ctx.change('rate', rate.id, false)
-      clipA.setRate(rate.value)
-      for (const control of speeds.querySelectorAll('button')) {
-        control.setAttribute('aria-pressed', String(control.id === rate.id))
-      }
-    }, rate.id))
+  if (ctx.panel === 0) {
+    const speed = element('div', undefined, 'play-card')
+    const check = choiceGroup(ctx, 'audio-gist', 'What did you hear?', data.speed.gist)
+    check.hidden = ctx.get('played') !== 'yes'
+    const clip = player(ctx, 'clip', () => {
+      ctx.change('played', 'yes', false)
+      check.hidden = false
+    }, true)
+    clip.setSource(data.speed.file)
+    const initial = data.speeds.find(option => option.id === ctx.get('rate')) ?? data.speeds.find(option => option.value === 1)!
+    clip.setRate(initial.value)
+    const speedControls = labelledGroup('Speed')
+    const speeds = element('div', undefined, 'choice-row')
+    for (const rate of data.speeds) {
+      speeds.append(pressedButton(rate.label, rate.id === initial.id, () => {
+        if (ctx.get('rate', initial.id) !== rate.id && rate.value <= .85) ctx.record('slow')
+        ctx.change('rate', rate.id, false)
+        clip.setRate(rate.value)
+        for (const control of speeds.querySelectorAll('button')) {
+          control.setAttribute('aria-pressed', String(control.id === rate.id))
+        }
+      }, rate.id))
+    }
+    speedControls.append(speeds)
+    const options = element('div', undefined, 'activity-list')
+    options.append(speedControls, transcript(ctx, clip.audio, data.speed.script, data.speed.file, 'a'),
+      choiceGroup(ctx, 'headphones', data.headphoneCheck, [
+        { id: 'yes', label: 'Yes' }, { id: 'no', label: 'No or unsure' },
+      ]))
+    const listeningActions = element('div', undefined, 'choice-row')
+    listeningActions.append(clip.group, mode)
+    speed.append(listeningActions, details('Audio options', options))
+    ctx.root.append(speed, check)
+    return
   }
-  speed.append(speeds, clipA.group, transcript(ctx, clipA.audio, data.speed.script, data.speed.file, 'a'),
-    choiceGroup(ctx, 'audio-gist', 'What is the main idea?', data.speed.gist))
 
-  const acoustic = labelledGroup('Clip B. Speech with background sound', 'activity-list')
-  const background = element('div', undefined, 'choice-row')
+  const acoustic = element('div', undefined, 'play-card')
+  const background = labelledGroup('Background sound')
+  const choices = element('div', undefined, 'choice-row')
   let selected = data.acoustics.clips.find(clip => clip.id === ctx.get('background')) ?? data.acoustics.clips[0]
-  const clipB = player(ctx, 'background clip', () => {
+  const playerB = player(ctx, 'background clip', () => {
     const heard = ctx.list('heard')
     if (!heard.includes(selected.id)) ctx.change('heard', [...heard, selected.id], false)
   }, true)
-  clipB.setSource(selected.file)
+  playerB.setSource(selected.file)
   for (const clip of data.acoustics.clips) {
-    background.append(pressedButton(clip.label, selected.id === clip.id, () => {
+    choices.append(pressedButton(clip.label, selected.id === clip.id, () => {
       if (selected.id === clip.id) return
       selected = clip
       ctx.change('background', clip.id, false)
-      clipB.setSource(clip.file)
-      for (const control of background.querySelectorAll('button')) {
+      playerB.setSource(clip.file)
+      for (const control of choices.querySelectorAll('button')) {
         control.setAttribute('aria-pressed', String(control.id === `background-${clip.id}`))
       }
     }, `background-${clip.id}`))
   }
-  acoustic.append(background, clipB.group, transcript(ctx, clipB.audio, data.acoustics.script, data.acoustics.clips[0].file, 'b'),
-    choiceGroup(ctx, 'masking', 'If you tried quiet and café babble, how did the speech compare?', [
-      { id: 'same', label: 'About the same clarity' },
-      { id: 'drop', label: 'Café babble made it at least a quarter less clear' },
-    ]), comfort)
-  ctx.root.append(speed, acoustic)
+  background.append(choices)
+  const masking = choiceGroup(ctx, 'masking', 'How clear were the café voices?', [
+    { id: 'same', label: 'About as clear' },
+    { id: 'drop', label: 'Much harder to hear' },
+  ])
+  acoustic.append(background, playerB.group,
+    details('Audio options', transcript(ctx, playerB.audio, data.acoustics.script, data.acoustics.clips[0].file, 'b')))
+  ctx.root.append(acoustic, comfort, details('Compare quiet and café voices', masking), mode)
 }
 
 export function proofreading(ctx: Activity) {
@@ -197,7 +213,7 @@ export function proofreading(ctx: Activity) {
   for (const event of ['play', 'pause', 'ended']) reader.audio.addEventListener(event, rename)
   rename()
 
-  const passage = labelledGroup('Select words or phrases to change', 'activity-list')
+  const passage = labelledGroup('The note', 'proofread-note')
   const marked = ctx.list('marks')
   for (const [index, parts] of task.sentences.entries()) {
     const line = element('div', undefined, 'clause-row')
@@ -215,6 +231,6 @@ export function proofreading(ctx: Activity) {
   for (const part of task.sentences.flat()) {
     if (part.explanation) explanations.append(element('li', part.explanation))
   }
-  ctx.root.append(reader.group, passage, details('Review the suggested edits', explanations),
-    choiceGroup(ctx, 'strategy', 'Which review habit would you use again?', task.habits))
+  ctx.root.append(reader.group, passage, details('Show possible changes', explanations),
+    choiceGroup(ctx, 'strategy', 'What helps you check your work?', task.habits))
 }

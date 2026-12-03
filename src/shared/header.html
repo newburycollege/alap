@@ -3,14 +3,14 @@
   <div class="page-width header-row">
     <a class="wordmark" href="{{root}}" aria-label="ALAP home">
       <span class="brand-mark"><alap-icon name="wayfinder" /></span>
-      <span>ALAP</span>
+      <span>alap<span class="wordmark-dot">.</span></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="{{root}}assess/"{{current:assess}}>For learners</a>
+      <a href="{{root}}assess/"{{current:assess}}>Check-in</a>
       <a href="{{root}}tutor/"{{current:tutor}}>For tutors</a>
     </nav>
-    <button class="settings-toggle button button-subtle" type="button" data-open-settings hidden>
-      <alap-icon name="settings" /> <span>Display settings</span>
+    <button class="settings-toggle button button-subtle" type="button" aria-label="Display settings" data-open-settings hidden>
+      <alap-icon name="settings" /> <span aria-hidden="true">Display</span>
     </button>
   </div>
 </header>

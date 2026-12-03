@@ -5,6 +5,7 @@ import type { DomainId, ModifierId, PackId, TaskId } from '../profile/model.ts'
 interface Option {
   id: string
   label: string
+  glyph?: string
 }
 
 interface Task {
@@ -26,7 +27,7 @@ interface Preset<T> extends Option {
 export type TaskContent = {
   M01: {
     comparisonLabels: readonly string[]
-    rows: readonly { id: string; label: string; first: string; second: string; differs: boolean }[]
+    rows: readonly { id: string; label: string; first: string; second: string; firstGlyph: string; secondGlyph: string; differs: boolean }[]
     strategies: readonly Option[]
   }
   M02: {

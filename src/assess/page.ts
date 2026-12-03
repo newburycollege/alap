@@ -86,6 +86,19 @@ function restoreReadingPreferences() {
   applyReadingPreferences(packs[session.packId], { spacing, surface, width, typeface })
 }
 
+function panelCount(id: TaskId, answer: Answer): number {
+  if (id === 'M03') return 3
+  if (id === 'M02' || id === 'M05' || id === 'M09') return 2
+  if (id === 'M06' && value(answer, 'skip') !== 'yes') return 2
+  return 1
+}
+
+function promptFor(id: TaskId, panel: number, instruction: string): string {
+  if (id === 'M06' && panel === 1) return 'Try the sounds. Which makes the voice easier to hear?'
+  if (id === 'M09' && panel === 1) return 'Which reply would make it harder to keep going?'
+  return instruction
+}
+
 function renderActivity(focus = false) {
   if (!session) return
   const state = session
@@ -93,28 +106,32 @@ function renderActivity(focus = false) {
   const pack = packs[state.packId]
   const task = pack.tasks[id]
   const answer = state.answers[id] ?? (state.answers[id] = {})
+  const panels = panelCount(id, answer)
+  const panel = Math.min(state.panel ?? 0, panels - 1)
+  state.panel = panel
   const previousFocus = !focus && activity.contains(document.activeElement) ? document.activeElement?.id : ''
   leaveActivity()
   setup.hidden = true
   pauseScreen.hidden = true
   screen.hidden = false
+  document.body.dataset.checkIn = 'active'
   screen.dataset.task = id
-  find('[data-step]').textContent = `Step ${state.step + 1} of ${taskIds.length}`
-  find('[data-remaining]').textContent = `About ${Math.max(1, Math.ceil((taskIds.length - state.step) * .8))} min left`
+  find('[data-step]').textContent = `${state.step + 1} of ${taskIds.length}`
   progress.value = state.step + 1
   heading.textContent = task.title
-  find('[data-activity-instructions]').textContent = task.instructions
+  find('[data-activity-instructions]').textContent = promptFor(id, panel, task.instructions)
   find('[data-activity-why]').textContent = task.why
   if (focus) why.open = false
   activity.replaceChildren()
-  next.textContent = state.step === taskIds.length - 1 ? 'See my profile' : 'Continue'
+  next.textContent = panel + 1 < panels ? 'Next part'
+    : state.step === taskIds.length - 1 ? 'See my results' : 'Next'
   const history = histories[id] ?? (histories[id] = [])
-  undo.disabled = !history.length
+  undo.hidden = !history.length
 
   function changes(update: Answer, render = true) {
     const changed = Object.entries(update).filter(([key, item]) => JSON.stringify(answer[key]) !== JSON.stringify(item))
     if (!changed.length) return
-    const navigationKeys = ['tile', 'chip', 'hints', 'hintCues', 'played', 'heard', 'background']
+    const navigationKeys = ['tile', 'chip', 'hints', 'hintCues', 'played', 'heard', 'background', 'use-list']
     const selectionChanges = changed.filter(([key]) => !navigationKeys.includes(key) && !key.endsWith('-prompt'))
     if (selectionChanges.length) {
       cues.action(id)
@@ -127,14 +144,14 @@ function renderActivity(focus = false) {
       })
       if (revised) cues.record('revision')
       history.push(structuredClone(answer))
-      undo.disabled = false
+      undo.hidden = false
     }
     Object.assign(answer, Object.fromEntries(changed))
     if (render) renderActivity()
   }
 
   tasks[id]({
-    id, pack, answer, root: activity, announce,
+    id, pack, answer, panel, root: activity, announce,
     change: (key, item, render) => changes({ [key]: item }, render),
     changes, get: (key, fallback) => value(answer, key, fallback), list: key => list(answer, key),
     record: (event: CueEvent, amount?: number) => cues.record(event, amount),
@@ -166,6 +183,7 @@ function showSetup() {
   screen.hidden = true
   pauseScreen.hidden = true
   setup.hidden = false
+  delete document.body.dataset.checkIn
   refreshDraft()
   focusHeading(setupHeading)
 }
@@ -175,10 +193,10 @@ function writePause() {
   session.buckets = cues.buckets()
   const saved = saveDraft(session)
   pauseNote.textContent = saved
-    ? 'Your draft is saved in this browser. Use Resume saved check-in when you return.'
+    ? 'Saved in this browser. Come back whenever you’re ready.'
     : session.allowStorage
-      ? 'This browser could not save the draft. Keep this tab open to continue.'
-      : 'Your check-in is paused in this tab. Keep this tab open, or choose to save a draft on this device.'
+      ? 'We couldn’t save here. Keep this tab open to carry on.'
+      : 'Stay in this tab or save your place for later.'
   saveNow.hidden = saved
   exitPause.hidden = !saved
 }
@@ -196,7 +214,7 @@ setupForm.addEventListener('submit', event => {
   if (!packId) return
   const atMode = form.has('atMode')
   const telemetryOptIn = !atMode && form.has('telemetry')
-  const allowStorage = !form.has('disableStorage')
+  const allowStorage = form.has('saveDrafts')
   const reduceMotion = form.has('reduceMotion')
   if (freshRun && session?.packId === packId && session.atMode === atMode && session.telemetryOptIn === telemetryOptIn) {
     session.allowStorage = allowStorage
@@ -232,12 +250,18 @@ find('[data-delete-draft]').addEventListener('click', () => {
 
 find('[data-back]').addEventListener('click', () => {
   if (!session) return
-  if (session.step === 0) {
+  if (session.panel) {
+    session.panel--
+    announce('')
+    renderActivity(true)
+  } else if (session.step === 0) {
     cues.interrupt()
     freshRun = true
     showSetup()
   } else {
     session.step--
+    const previous = taskIds[session.step]
+    session.panel = panelCount(previous, session.answers[previous] ?? {}) - 1
     enterStep()
   }
 })
@@ -251,7 +275,7 @@ undo.addEventListener('click', () => {
   cues.record('revision')
   restoreReadingPreferences()
   renderActivity()
-  if (undo.disabled) heading.focus({ preventScroll: true })
+  if (undo.hidden) heading.focus({ preventScroll: true })
   announce('Last change undone.')
 })
 
@@ -259,9 +283,17 @@ next.addEventListener('click', () => {
   if (!session) return
   const pack = packs[session.packId]
   const id = taskIds[session.step]
+  const panel = session.panel ?? 0
+  if (panel + 1 < panelCount(id, session.answers[id] ?? {})) {
+    session.panel = panel + 1
+    announce('')
+    renderActivity(true)
+    return
+  }
   cues.commit(id, accuracy(pack, id, session.answers[id] ?? {}))
   if (session.step + 1 < taskIds.length) {
     session.step++
+    session.panel = 0
     enterStep()
     return
   }

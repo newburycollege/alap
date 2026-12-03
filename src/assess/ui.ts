@@ -7,6 +7,7 @@ export interface Activity {
   readonly pack: DomainPack
   readonly id: TaskId
   readonly answer: Answer
+  readonly panel: number
   readonly root: HTMLElement
   get(key: string, fallback?: string): string
   list(key: string): string[]

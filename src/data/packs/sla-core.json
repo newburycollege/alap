@@ -5,134 +5,150 @@
   "language": "es-ES",
   "tasks": {
     "M01": {
-      "title": "Spot the difference",
-      "instructions": "Compare the two versions and select the rows that differ. Then choose how you compared them.",
-      "why": "This explores whether working piece by piece or looking at the whole pattern helps you notice changes.",
+      "title": "Spot the changes",
+      "instructions": "Tap the pairs that look different.",
+      "why": "This is about how you notice changes.",
       "comparisonLabels": [
-        "Version A",
-        "Version B"
+        "Left",
+        "Right"
       ],
       "rows": [
         {
           "id": "tilde",
-          "label": "Accent mark",
-          "first": "El sábado preparo la cena.",
-          "second": "El sabado preparo la cena.",
-          "differs": true
+          "label": "Pair 1",
+          "first": "A diamond",
+          "second": "A star",
+          "differs": true,
+          "firstGlyph": "◆",
+          "secondGlyph": "✦"
         },
         {
           "id": "agreement",
-          "label": "Agreement",
-          "first": "Las entradas son caras.",
-          "second": "Las entradas son caros.",
-          "differs": true
+          "label": "Pair 2",
+          "first": "One circle",
+          "second": "Two circles",
+          "differs": true,
+          "firstGlyph": "●",
+          "secondGlyph": "● ●"
         },
         {
           "id": "negation",
-          "label": "Negation",
-          "first": "No quiero salir tarde.",
-          "second": "Quiero salir tarde.",
-          "differs": true
+          "label": "Pair 3",
+          "first": "An outlined square",
+          "second": "A solid square",
+          "differs": true,
+          "firstGlyph": "□",
+          "secondGlyph": "■"
         },
         {
           "id": "same",
-          "label": "Unchanged sentence",
-          "first": "El tren sale a las ocho.",
-          "second": "El tren sale a las ocho.",
-          "differs": false
+          "label": "Pair 4",
+          "first": "A triangle",
+          "second": "A triangle",
+          "differs": false,
+          "firstGlyph": "▲",
+          "secondGlyph": "▲"
         }
       ],
       "strategies": [
         {
           "id": "piece",
-          "label": "Piece by piece"
+          "label": "One bit at a time"
         },
         {
           "id": "shape",
-          "label": "Overall shape"
+          "label": "All at once"
         }
       ]
     },
     "M02": {
-      "title": "Odd one out",
-      "instructions": "Find the card that follows a different pattern in each round. Show the rule hint whenever you want.",
-      "why": "This explores when examples or an explicit rule help you get started.",
+      "title": "Which one is different?",
+      "instructions": "Tap the tile that doesn’t match the other three.",
+      "why": "This is about how you find a pattern.",
       "rounds": [
         {
           "options": [
             {
               "id": "pinta",
-              "label": "pinta"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "repinta",
-              "label": "repinta"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "pintura",
-              "label": "pintura"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "ventana",
-              "label": "ventana"
+              "label": "One dot",
+              "glyph": "●"
             }
           ],
           "answer": "ventana",
-          "hint": "Three words share the root pint-."
+          "hint": "Count the dots on each tile."
         },
         {
           "options": [
             {
               "id": "lumar",
-              "label": "lumar → luma"
-            },
-            {
-              "id": "tifar",
-              "label": "tifar → tifa"
-            },
-            {
-              "id": "nolar",
-              "label": "nolar → nola"
+              "label": "Outlined square",
+              "glyph": "□"
             },
             {
               "id": "bimar",
-              "label": "bimar → bimo"
+              "label": "Solid square",
+              "glyph": "■"
+            },
+            {
+              "id": "tifar",
+              "label": "Outlined square",
+              "glyph": "□"
+            },
+            {
+              "id": "nolar",
+              "label": "Outlined square",
+              "glyph": "□"
             }
           ],
           "answer": "bimar",
-          "hint": "In three invented pairs, remove the final r and keep the a."
+          "hint": "Look at the middle of each square."
         }
       ],
       "strategies": [
         {
           "id": "explicit",
-          "label": "See the rule first"
+          "label": "See a hint first"
         },
         {
           "id": "discover",
-          "label": "Try the examples first"
+          "label": "Have a go first"
         }
       ]
     },
     "M03": {
-      "title": "Fill the gaps",
-      "instructions": "Choose a word for each gap. You can change any choice before continuing.",
-      "why": "This explores how you manage several related pieces of information at once.",
+      "title": "Find the missing word",
+      "instructions": "Tap a word to fill the blank.",
+      "why": "This is about how you use the words around a gap.",
       "passage": [
         {
           "before": "Antes de salir, ",
           "gap": "g1",
-          "after": " el horario del tren.",
+          "after": " el horario.",
           "answer": "consulto"
         },
         {
           "before": "En la estación, ",
           "gap": "g2",
-          "after": " un billete de ida.",
+          "after": " un billete.",
           "answer": "compro"
         },
         {
-          "before": "Si cambia el andén, ",
+          "before": "Si no sé el andén, ",
           "gap": "g3",
           "after": " al personal.",
           "answer": "pregunto"
@@ -162,94 +178,95 @@
       ],
       "glosses": {
         "horario": "timetable",
-        "billete de ida": "single ticket",
+        "billete": "ticket",
+        "estación": "station",
         "andén": "platform",
         "personal": "staff"
       },
       "strategies": [
         {
           "id": "one-gap",
-          "label": "Work through one gap at a time"
+          "label": "One blank at a time"
         },
         {
           "id": "whole",
-          "label": "Read the whole passage first"
+          "label": "Read it all first"
         }
       ]
     },
     "M04": {
-      "title": "Build your ideal 60-minute study session",
-      "instructions": "Choose an activity for each 15-minute slot. Add a predictable agenda if it helps.",
-      "why": "This explores the mix of routine, variety and recovery time that helps you study.",
+      "title": "Plan a study hour",
+      "instructions": "Pick an activity, then tap a time to put it there.",
+      "why": "This is about how you like to spend your study time.",
       "slots": [
-        "0 to 15 minutes",
-        "15 to 30 minutes",
-        "30 to 45 minutes",
-        "45 to 60 minutes"
+        "First 15 min",
+        "Next 15 min",
+        "Next 15 min",
+        "Last 15 min"
       ],
       "tiles": [
         {
           "id": "overview",
-          "label": "Grammar overview"
+          "label": "Review a rule"
         },
         {
           "id": "example",
-          "label": "Worked dialogue"
+          "label": "Try a sample chat"
         },
         {
           "id": "trial",
-          "label": "Try a short conversation"
+          "label": "Practise speaking"
         },
         {
           "id": "sprint",
-          "label": "10-minute vocabulary sprint"
+          "label": "Mix up the words"
         },
         {
           "id": "deep",
-          "label": "Uninterrupted reading practice"
+          "label": "Read quietly"
         },
         {
           "id": "reset",
-          "label": "Scheduled reset"
+          "label": "Take a break"
         }
       ],
       "structure": {
         "id": "structure",
-        "label": "Predictable agenda"
+        "label": "Show me the plan first"
       }
     },
     "M05": {
-      "title": "Connect the points",
-      "instructions": "Match each item with its meaning. You can view the first worked pair in either round.",
-      "why": "This explores whether a worked example or a smaller set of choices makes a new pattern easier to use.",
+      "title": "Match the pairs",
+      "instructions": "Tap a card on the left, then pick its match.",
+      "why": "This is about how you make connections.",
       "rounds": [
         {
           "prompts": [
             {
               "id": "p1",
-              "label": "re-"
+              "label": "Sol"
             },
             {
               "id": "p2",
-              "label": "pre-"
+              "label": "Luna"
             },
             {
               "id": "p3",
-              "label": "anti-"
+              "label": "Mar"
             }
           ],
           "meanings": [
             {
               "id": "m3",
-              "label": "against"
+              "label": "Sea"
             },
             {
               "id": "m2",
-              "label": "before"
+              "label": "Moon"
             },
             {
               "id": "m1",
-              "label": "again"
+              "label": "Sun"
             }
           ],
           "pairs": {
@@ -262,45 +279,45 @@
           "prompts": [
             {
               "id": "p1",
-              "label": "-ito"
+              "label": "Pan"
             },
             {
               "id": "p2",
-              "label": "-ería"
+              "label": "Té"
             },
             {
               "id": "p3",
-              "label": "-ista"
+              "label": "Tren"
             },
             {
               "id": "p4",
-              "label": "-ción"
+              "label": "Libro"
             },
             {
               "id": "p5",
-              "label": "des-"
+              "label": "Casa"
             }
           ],
           "meanings": [
             {
               "id": "m5",
-              "label": "reverse or undo"
+              "label": "House"
             },
             {
               "id": "m4",
-              "label": "action or result"
+              "label": "Book"
             },
             {
               "id": "m3",
-              "label": "person with a role"
+              "label": "Train"
             },
             {
               "id": "m2",
-              "label": "shop or place"
+              "label": "Tea"
             },
             {
               "id": "m1",
-              "label": "small or affectionate"
+              "label": "Bread"
             }
           ],
           "pairs": {
@@ -315,18 +332,18 @@
       "strategies": [
         {
           "id": "example",
-          "label": "Start with a worked pair"
+          "label": "Show me a pair"
         },
         {
           "id": "trial",
-          "label": "Try some pairs first"
+          "label": "Let me try first"
         }
       ]
     },
     "M06": {
-      "title": "Listen at your pace",
-      "instructions": "Play the clips at a comfortable pace. You can use the visual alternative at any time.",
-      "why": "This explores which listening speeds and backgrounds make speech easier to follow.",
+      "title": "Listen your way",
+      "instructions": "Play the clip or choose to read instead.",
+      "why": "This is about what helps you hear clearly.",
       "speed": {
         "script": "Mañana salimos temprano para visitar el mercado de la plaza. Lleva una bolsa grande y algo de dinero suelto porque queremos comprar fruta, pan y queso antes de coger el autobús de vuelta.",
         "file": "sla-core-m06-speed.mp3",
@@ -356,27 +373,27 @@
           },
           {
             "id": "pink",
-            "label": "Steady pink noise",
+            "label": "Soft hiss",
             "file": "sla-core-m06-pink.mp3"
           },
           {
             "id": "babble",
-            "label": "Café babble",
+            "label": "Café voices",
             "file": "sla-core-m06-babble.mp3"
           }
         ],
         "choices": [
           {
             "id": "quiet",
-            "label": "Quiet sound helps"
+            "label": "Quiet helps me"
           },
           {
             "id": "no-difference",
-            "label": "The background made little difference"
+            "label": "They felt about the same"
           },
           {
             "id": "chosen-sound",
-            "label": "I prefer background sound I choose"
+            "label": "I like choosing the sound"
           }
         ]
       },
@@ -398,7 +415,7 @@
         ],
         "answer": "class"
       },
-      "headphoneCheck": "Are you wearing headphones in a quiet space?",
+      "headphoneCheck": "Are you somewhere quiet?",
       "speeds": [
         {
           "id": "rate-075",
@@ -423,25 +440,25 @@
       ]
     },
     "M07": {
-      "title": "Try reading settings",
-      "instructions": "Try changes to spacing, contrast, line length and font. Keep the settings that help.",
-      "why": "This explores how presentation affects reading comfort.",
+      "title": "Make it easy to read",
+      "instructions": "Try a few looks. Keep the one you like.",
+      "why": "This is about how you like text to look.",
       "reading": "El sábado, Irene va al mercado de su barrio con una lista corta. Primero compra pan y fruta. Después busca un puesto que vende queso y pregunta cuánto cuesta una porción. La persona que atiende le ofrece probar dos variedades. Irene elige la más suave y guarda todo en una bolsa de tela. Antes de volver a casa, se sienta en la plaza y lee un mensaje de su amiga. Quedan para preparar la comida juntas y deciden compartir el queso con sus vecinos. Hablan un rato antes de despedirse.",
       "presets": {
         "spacing": [
           {
             "id": "spacing-115",
-            "label": "1.15",
+            "label": "Closer",
             "value": 1.15
           },
           {
             "id": "spacing-150",
-            "label": "1.5",
+            "label": "Roomy",
             "value": 1.5
           },
           {
             "id": "spacing-180",
-            "label": "1.8",
+            "label": "Extra room",
             "value": 1.8
           }
         ],
@@ -453,12 +470,12 @@
           },
           {
             "id": "surface-cream",
-            "label": "Warm cream",
+            "label": "Warm",
             "value": "#FAF6EE"
           },
           {
             "id": "surface-grey",
-            "label": "Soft grey",
+            "label": "Grey",
             "value": "#F0F2F5"
           },
           {
@@ -470,17 +487,17 @@
         "width": [
           {
             "id": "width-55",
-            "label": "55 characters",
+            "label": "Short",
             "value": 55
           },
           {
             "id": "width-68",
-            "label": "68 characters",
+            "label": "Medium",
             "value": 68
           },
           {
             "id": "width-90",
-            "label": "90 characters",
+            "label": "Long",
             "value": 90
           }
         ],
@@ -509,9 +526,9 @@
       }
     },
     "M08": {
-      "title": "Reveal more context",
-      "instructions": "Reveal as much of the passage as you need to choose the main idea. Then choose how the activity felt.",
-      "why": "This explores how much context makes an unfamiliar task comfortable to approach.",
+      "title": "Uncover the story",
+      "instructions": "Tap Reveal words, then choose what happened.",
+      "why": "This is about how much detail you need to get started.",
       "passage": [
         {
           "text": "Al llegar a la estación, veo que el tren lleva dos minutos de "
@@ -567,15 +584,15 @@
       "reactions": [
         {
           "id": "puzzle",
-          "label": "Enjoyable puzzle"
+          "label": "I liked the puzzle"
         },
         {
           "id": "hint",
-          "label": "Fine with a hint"
+          "label": "A clue helped"
         },
         {
           "id": "stalled",
-          "label": "Frustrating or stalled"
+          "label": "I felt stuck"
         }
       ],
       "revealSteps": [
@@ -587,41 +604,41 @@
       ]
     },
     "M09": {
-      "title": "Preview feedback",
-      "instructions": "Read four possible responses. Choose which helps you improve and which would make it harder to keep going.",
-      "why": "This explores the timing and framing of feedback that help you use it.",
-      "slip": "A learner says «Los tiendas cierran a las ocho».",
+      "title": "Pick a reply",
+      "instructions": "Read the replies. Which would help you most?",
+      "why": "This is about how you like someone to help.",
+      "slip": "You tell a classmate when a shop closes. You say «los tiendas».",
       "previews": [
         {
           "id": "public",
-          "label": "Immediate correction in front of the group",
-          "message": "In class: «Los tiendas» needs agreement. Say «las tiendas»."
+          "label": "Say it out loud",
+          "message": "In the group: say «las tiendas»."
         },
         {
           "id": "private",
-          "label": "Private written hint",
-          "message": "Private note: look at the gender and number of «tiendas». Which article agrees?"
+          "label": "Send me a hint",
+          "message": "A note just for you: can you spot what needs to change?"
         },
         {
           "id": "worked",
-          "label": "Side-by-side worked example",
-          "message": "You said «los tiendas». Compare «las tiendas». The plural article agrees with the feminine noun."
+          "label": "Show me how",
+          "message": "Here’s how it sounds: «las tiendas cierran a las ocho»."
         },
         {
           "id": "strength",
-          "label": "Later summary starting with what worked",
-          "message": "After the activity: you communicated the closing time clearly. Next time, try «las tiendas»."
+          "label": "Start with what went well",
+          "message": "You got the time across. Next time, try «las tiendas»."
         }
       ],
       "qualifier": {
         "id": "rapport",
-        "label": "Depends on how well I know the tutor"
+        "label": "It depends who says it"
       }
     },
     "M10": {
-      "title": "Proofread a short passage",
-      "instructions": "Select a word or phrase wherever you would make a change. Choose a review habit you would use again.",
-      "why": "This explores what helps you notice and check your work before using it elsewhere.",
+      "title": "Spot a slip",
+      "instructions": "Tap anything you’d change.",
+      "why": "This is about how you check your work.",
       "sentences": [
         [
           {
@@ -683,19 +700,19 @@
       "habits": [
         {
           "id": "checklist",
-          "label": "Follow a short checklist"
+          "label": "Use a list"
         },
         {
           "id": "listen",
-          "label": "Listen back before finishing"
+          "label": "Listen back"
         },
         {
           "id": "independent",
-          "label": "Review in my own order"
+          "label": "Check it my way"
         },
         {
           "id": "reset",
-          "label": "Take a break before reviewing"
+          "label": "Take a break"
         }
       ],
       "readAloudFile": "sla-core-m10-read-aloud.mp3",
@@ -1509,62 +1526,62 @@
     },
     "modifiers": {
       "PRE-PLAN": {
-        "title": "Advance agenda and preparation time",
-        "personal": "Read the activity outline and prepare one question before you start.",
+        "title": "See the plan first",
+        "personal": "Look over the plan before you start. Write down one question.",
         "tutor": "Share the short agenda and materials in advance.",
         "avoid": "Introduce a new routine with no preparation time."
       },
       "LOW-BABBLE": {
-        "title": "Quiet setting and clean audio",
-        "personal": "Choose a quiet seat or use headphones with clean recordings.",
+        "title": "Find a quiet spot",
+        "personal": "Try a quieter seat or a clear recording.",
         "tutor": "Offer a quieter seat and a clean version of recordings.",
         "avoid": "Play competing speech during essential instructions."
       },
       "PACE-0.85": {
-        "title": "Adjustable audio speed",
-        "personal": "Slow the recording to 0.85× for the first pass and replay a short section.",
+        "title": "Slow the clip down",
+        "personal": "Try 0.85× for the first listen. Replay tricky bits.",
         "tutor": "Provide pitch-preserved speed controls and a transcript.",
         "avoid": "Make a single playback at a fixed speed the only way to hear key instructions."
       },
       "TYPO-AIR": {
-        "title": "Airy typography and low-glare layout",
-        "personal": "Use comfortable spacing and a background that reduces glare.",
+        "title": "Give the words some room",
+        "personal": "Try wider line spacing and a background that feels easy on your eyes.",
         "tutor": "Supply editable, left-aligned text with generous spacing.",
         "avoid": "Use crowded justified blocks as the only version of a handout."
       },
       "SAFE-REHEARSE": {
-        "title": "Time to rehearse before speaking",
-        "personal": "Practise your first sentence privately before sharing with a group.",
+        "title": "Practise before you speak",
+        "personal": "Try your first sentence on your own before sharing it.",
         "tutor": "Offer a short model exchange and private rehearsal before live dialogue.",
         "avoid": "Call on someone with no time to prepare."
       },
       "FEEDBACK-WARM": {
-        "title": "Private feedback with a clear next step",
-        "personal": "Ask for one concrete change you can try on your next attempt.",
+        "title": "Ask for one next step",
+        "personal": "Ask someone to tell you one thing to try next.",
         "tutor": "Give specific private feedback and name one achievable next step.",
         "avoid": "Correct a small slip publicly without explaining what to try."
       },
       "CHUNK-4": {
-        "title": "Worked examples and small chunks",
-        "personal": "Practise a small set of sounds or phrases with a worked example before combining them in dialogue.",
+        "title": "Start with an example",
+        "personal": "Try one example and work through a few steps at a time.",
         "tutor": "Pair a short sequence of steps with one complete example.",
         "avoid": "Introduce several new steps while asking learners to track another resource."
       },
       "TRANSITION-CUE": {
-        "title": "Clear transition cues",
-        "personal": "Plan an ending point before switching activities.",
+        "title": "Plan when to switch",
+        "personal": "Decide what you’ll finish before moving on.",
         "tutor": "Preview the next activity and allow a short transition.",
         "avoid": "Switch tasks immediately while someone is still working."
       },
       "SPRINT-NOVELTY": {
-        "title": "Short varied study sprints",
-        "personal": "Use 10 to 15 minute tasks and change the example when attention drops.",
+        "title": "Try short bursts",
+        "personal": "Try a short task. Switch the example when you need a change.",
         "tutor": "Vary the examples or format while keeping each aim clear.",
         "avoid": "Extend repeated practice long after the learner can use the pattern."
       },
       "LEX-GLOSS": {
-        "title": "English glosses alongside Spanish",
-        "personal": "Check a short English gloss for a key word, then return to the Spanish passage.",
+        "title": "Keep translations handy",
+        "personal": "Check the English meaning of a new Spanish word, then go back to the text.",
         "tutor": "Provide optional English glosses next to unfamiliar Spanish terms.",
         "avoid": "Require a separate dictionary search during a short dialogue."
       }
@@ -1572,13 +1589,13 @@
     "conflicts": {
       "predictable-variety": {
         "title": "Predictable Container, Varied Content",
-        "personal": "Keep the same study sequence and switch examples in 10 to 15 minute sprints. Mark when you will move on.",
+        "personal": "Keep a familiar plan. Change the examples or activities every 10 to 15 minutes.",
         "tutor": "Share a fixed outline with transition cues. Vary the short tasks within it.",
         "avoid": "Change the agenda without warning or repeat the same task throughout."
       },
       "chosen-sound": {
-        "title": "Self-chosen sound with clear speech",
-        "personal": "Try instrumental focus audio through headphones for independent work. Pause it for instructions or dialogue.",
+        "title": "Choose your own background sound",
+        "personal": "Try music without words while you work. Pause it when someone speaks.",
         "tutor": "Preserve a quiet option and allow a learner to choose steady sound for independent work.",
         "avoid": "Use unpredictable overlapping speech as background during instructions."
       }

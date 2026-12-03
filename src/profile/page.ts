@@ -11,12 +11,16 @@ const manualScores = manualForm.querySelector<HTMLElement>('[data-manual-scores]
 const intro = document.querySelector<HTMLElement>('[data-profile-intro]')!
 const result = document.querySelector<HTMLElement>('[data-profile-result]')!
 const heading = result.querySelector<HTMLElement>('#profile-result-heading')!
-const viewedDate = result.querySelector<HTMLElement>('[data-profile-date]')!
+const profileContext = result.querySelector<HTMLElement>('[data-profile-context]')!
+const personaPanel = result.querySelector<HTMLDetailsElement>('[data-profile-persona-details]')!
+const sharePanel = result.querySelector<HTMLDetailsElement>('[data-share-panel]')!
 const persona = result.querySelector<HTMLElement>('[data-profile-persona]')!
 const domainList = result.querySelector<HTMLElement>('[data-profile-domains]')!
 const guide = document.querySelector<HTMLElement>('[data-profile-guide]')!
 const strategySection = result.querySelector<HTMLElement>('[data-profile-strategies]')!
 const strategyList = strategySection.querySelector<HTMLElement>('[data-profile-strategy-list]')!
+const moreStrategies = result.querySelector<HTMLDetailsElement>('[data-more-strategies]')!
+const moreStrategyList = moreStrategies.querySelector<HTMLElement>('[data-more-strategy-list]')!
 const observations = result.querySelector<HTMLDetailsElement>('[data-profile-observations]')!
 const observationList = observations.querySelector<HTMLElement>('[data-profile-cues]')!
 const shareLink = result.querySelector<HTMLInputElement>('[data-share-link]')!
@@ -62,10 +66,13 @@ function resetDisplay() {
   qrStatus.textContent = ''
   showQr.disabled = false
   observations.open = false
+  personaPanel.open = false
+  sharePanel.open = false
+  moreStrategies.open = false
 }
 
 function showInvalidLink() {
-  status.textContent = 'This profile link could not be read. Scan the QR code again, paste another link, or enter the seven scores manually.'
+  status.textContent = 'That link didn’t open. Try pasting it again or scan the QR code.'
 }
 
 function listItem(text: string): HTMLLIElement {
@@ -85,7 +92,7 @@ function domainBar({ id, score, calibrated }: DomainScore & { id: DomainId }) {
   title.textContent = domains[id].name
   const value = document.createElement('span')
   value.className = 'profile-bar-score'
-  value.textContent = `${score} of 100${calibrated ? ' (adjusted by you)' : ''}`
+  value.textContent = `${score} of 100${calibrated ? ' (entered by you)' : ''}`
   const chevron = document.createElement('span')
   chevron.className = 'profile-bar-chevron'
   chevron.setAttribute('aria-hidden', 'true')
@@ -101,12 +108,18 @@ function domainBar({ id, score, calibrated }: DomainScore & { id: DomainId }) {
   const high = document.createElement('span')
   high.textContent = domains[id].upper
   poles.append(low, high)
-  summary.append(title, value, chevron, plot, poles)
+  const position = document.createElement('span')
+  position.className = 'visually-hidden'
+  position.textContent = `Position ${score} of 100`
+  summary.append(title, position, chevron, plot, poles)
 
   const description = document.createElement('p')
   description.className = 'profile-bar-description'
   description.textContent = guide.querySelector(`[data-domain-description="${id}"]`)?.textContent ?? ''
-  disclosure.append(summary, description)
+  const expanded = document.createElement('div')
+  expanded.className = 'profile-bar-extra'
+  expanded.append(description, value)
+  disclosure.append(summary, expanded)
   row.append(disclosure)
   return row
 }
@@ -126,17 +139,27 @@ async function showProfile(profile: PortableProfile, focus: boolean) {
     shareLink.value = link.href
     hideFragment.hidden = location.hash !== link.hash
 
-    heading.textContent = `Profile for ${layers.context}`
-    viewedDate.textContent = `Viewed ${new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format()}. Shared links carry no completion date.`
+    profileContext.textContent = profile.packId === 'sla-core' ? 'Spanish practice' : 'Everyday learning'
     const summary = layers.persona
-    persona.hidden = !summary
+    personaPanel.hidden = !summary
     persona.textContent = summary
-      ? `Wayfinder metaphor: ${summary.primary.title}${summary.secondary ? `, with ${summary.secondary.title} resonance` : ''}.`
+      ? `${summary.primary.title}${summary.secondary ? ` with a bit of ${summary.secondary.title}` : ''}.`
       : ''
     domainList.replaceChildren(...layers.equaliser.map(domainBar))
 
-    strategyList.replaceChildren(...[...layers.conflicts, ...layers.strategies].map(({ title, personal }) => listItem(`${title}. ${personal}`)))
-    strategySection.hidden = strategyList.childElementCount === 0
+    const ideas = [...layers.conflicts, ...layers.strategies].map(({ id, title, personal }) => {
+      const idea = document.createElement('li')
+      const name = document.createElement('strong')
+      name.textContent = id === 'predictable-variety' ? 'Keep the plan, mix up the tasks' : title
+      const detail = document.createElement('p')
+      detail.textContent = personal
+      idea.append(name, detail)
+      return idea
+    })
+    strategyList.replaceChildren(...ideas.slice(0, 2))
+    moreStrategyList.replaceChildren(...ideas.slice(2))
+    strategySection.hidden = !ideas.length
+    moreStrategies.hidden = ideas.length <= 2
     observationList.replaceChildren(...cueIds.flatMap((id, index) => profile.buckets[index] ? [listItem(cues[id].label)] : []))
     observations.hidden = observationList.childElementCount === 0
     result.hidden = false
@@ -144,7 +167,7 @@ async function showProfile(profile: PortableProfile, focus: boolean) {
     guide.hidden = true
     if (focus) heading.focus()
   } catch {
-    if (request === displayRequest) status.textContent = 'The profile view could not load. Try opening the link again.'
+    if (request === displayRequest) status.textContent = 'These results didn’t load. Try opening the link again.'
   }
 }
 

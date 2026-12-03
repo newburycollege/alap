@@ -1,11 +1,9 @@
 <footer class="site-footer">
   <div class="page-width footer-row">
-    <a class="wordmark" href="{{root}}" aria-label="ALAP home">
-      <span class="brand-mark"><alap-icon name="wayfinder" /></span>
-      <span>ALAP</span>
-    </a>
-    <p>Adult Learning Acquisition Profile</p>
-    <a class="text-link" href="{{root}}#privacy">Privacy and scope</a>
+    <a class="wordmark" href="{{root}}" aria-label="ALAP home">alap<span class="wordmark-dot">.</span></a>
+    <a class="text-link" href="{{root}}profile/">Open results</a>
+    <a class="text-link" href="{{root}}tutor/">For tutors</a>
+    <a class="text-link" href="{{root}}#privacy">Privacy</a>
   </div>
 </footer>
 
@@ -17,16 +15,16 @@
     </button>
   </div>
   <div class="dialog-body">
-    <div class="field">
-      <label for="surface">Colour theme</label>
-      <select id="surface" name="surface" autofocus>
-        <option value="system">Use device setting</option>
-        <option value="light">Light</option>
-        <option value="cream">Warm cream</option>
-        <option value="grey">Soft grey</option>
-        <option value="dark">Dark</option>
-      </select>
-    </div>
+    <fieldset class="theme-options">
+      <legend>Background</legend>
+      <div class="theme-swatches">
+        <label class="theme-choice"><input type="radio" name="surface" value="light" autofocus><span class="theme-swatch swatch-light" aria-hidden="true">Aa</span><span>Light</span></label>
+        <label class="theme-choice"><input type="radio" name="surface" value="cream"><span class="theme-swatch swatch-cream" aria-hidden="true">Aa</span><span>Warm</span></label>
+        <label class="theme-choice"><input type="radio" name="surface" value="grey"><span class="theme-swatch swatch-grey" aria-hidden="true">Aa</span><span>Grey</span></label>
+        <label class="theme-choice"><input type="radio" name="surface" value="dark"><span class="theme-swatch swatch-dark" aria-hidden="true">Aa</span><span>Dark</span></label>
+      </div>
+      <label class="checkbox-row"><input type="radio" name="surface" value="system"> Match my device</label>
+    </fieldset>
     <div class="field">
       <label for="typeface">Reading font</label>
       <select id="typeface" name="typeface">
@@ -37,11 +35,7 @@
       </select>
     </div>
     <label class="checkbox-row"><input type="checkbox" name="reduceMotion"> Reduce motion</label>
-    <fieldset>
-      <legend>Browser storage</legend>
-      <label class="checkbox-row"><input type="checkbox" name="disableStorage" checked aria-describedby="storage-help"> Disable local browser storage</label>
-      <p class="small muted" id="storage-help">Turn this off to remember your display preferences on this device. You can clear them by turning it back on.</p>
-    </fieldset>
+    <label class="checkbox-row"><input type="checkbox" name="rememberDisplay"> Remember my display settings</label>
     <p class="small" role="status" data-storage-status></p>
   </div>
   <div class="dialog-actions">

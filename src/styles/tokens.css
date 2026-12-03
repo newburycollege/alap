@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage-grotesque-latin.woff') format('woff');
+  font-weight: 650 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Lexend;
   src: url('/fonts/lexend-variable.ttf') format('truetype');
   font-weight: 100 900;
@@ -28,12 +35,12 @@
   --colorNeutralForeground2: #485262;
   --colorNeutralStroke1: #d7dde6;
   --colorNeutralStrokeAccessible: #626e80;
-  --colorBrandBackground: #2856a3;
-  --colorBrandBackgroundHover: #204583;
-  --colorBrandGradientEnd: #524da5;
-  --colorBrandForeground1: #244778;
+  --colorBrandBackground: #342cc5;
+  --colorBrandBackgroundHover: #281f9e;
+  --colorBrandGradientEnd: #5637b8;
+  --colorBrandForeground1: #342995;
   --colorNeutralForegroundOnBrand: #fff;
-  --colorBrandBackgroundSubtle: #e8eef9;
+  --colorBrandBackgroundSubtle: #eeebff;
   --colorBlueBackgroundSubtle: #eeeaf8;
   --colorBlueForeground: #4c426b;
   --colorSandBackgroundSubtle: #f4eddd;
@@ -41,14 +48,15 @@
   --colorFocusStrokeOuter: #2856a3;
   --colorFocusStrokeInner: #fff;
   --colorBackdrop: rgb(18 26 42 / 52%);
-  --colorArtCanvas: #e5ecf8;
-  --colorArtHighlight: #f7f9fd;
-  --colorArtInk: #7e96bd;
   --colorTrack: #e4eaf4;
   --shadow2: 0 2px 5px rgb(28 44 74 / 5%), 0 1px 2px rgb(28 44 74 / 4%);
   --shadow16: 0 18px 42px rgb(28 44 74 / 13%), 0 4px 12px rgb(28 44 74 / 6%);
   --fontFamilyBase: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   --fontFamilyReading: var(--fontFamilyBase);
+  --fontFamilyHeading: 'Bricolage Grotesque', var(--fontFamilyReading);
+  --colorPaper: #f5efe7;
+  --colorSticker: #f4dc83;
+  --colorStickerInk: #33260f;
   --fontSizeBase: 1rem;
   --lineHeightBase: 1.5;
   --fontWeightSemibold: 600;
@@ -87,6 +95,7 @@
   :root:not([data-surface]),
   :root[data-surface="system"] {
     color-scheme: dark;
+    --colorPaper: #252132;
     --colorNeutralBackground1: #292929;
     --colorNeutralBackground2: #1f1f1f;
     --colorNeutralBackground3: #262932;
@@ -94,27 +103,25 @@
     --colorNeutralForeground2: #c7cdd8;
     --colorNeutralStroke1: #484f5c;
     --colorNeutralStrokeAccessible: #a6b3c8;
-    --colorBrandBackground: #aec9f7;
-    --colorBrandBackgroundHover: #c7dafb;
+    --colorBrandBackground: #b6b3ff;
+    --colorBrandBackgroundHover: #d0caff;
     --colorBrandGradientEnd: #c7bdf5;
-    --colorBrandForeground1: #b2cdfa;
+    --colorBrandForeground1: #c7c3ff;
     --colorNeutralForegroundOnBrand: #182740;
-    --colorBrandBackgroundSubtle: #293752;
+    --colorBrandBackgroundSubtle: #342e52;
     --colorBlueBackgroundSubtle: #39334c;
     --colorBlueForeground: #e1d7f4;
     --colorSandBackgroundSubtle: #42382b;
     --colorSandForeground: #f0dfbd;
     --colorFocusStrokeOuter: #b8d2ff;
     --colorFocusStrokeInner: #1f1f1f;
-    --colorArtCanvas: #242e41;
-    --colorArtHighlight: #313e57;
-    --colorArtInk: #7086b0;
     --colorTrack: #37435c;
   }
 }
 
 :root[data-surface="dark"] {
   color-scheme: dark;
+  --colorPaper: #252132;
   --colorNeutralBackground1: #292929;
   --colorNeutralBackground2: #1f1f1f;
   --colorNeutralBackground3: #262932;
@@ -122,27 +129,27 @@
   --colorNeutralForeground2: #c7cdd8;
   --colorNeutralStroke1: #484f5c;
   --colorNeutralStrokeAccessible: #a6b3c8;
-  --colorBrandBackground: #aec9f7;
-  --colorBrandBackgroundHover: #c7dafb;
+  --colorBrandBackground: #b6b3ff;
+  --colorBrandBackgroundHover: #d0caff;
   --colorBrandGradientEnd: #c7bdf5;
-  --colorBrandForeground1: #b2cdfa;
+  --colorBrandForeground1: #c7c3ff;
   --colorNeutralForegroundOnBrand: #182740;
-  --colorBrandBackgroundSubtle: #293752;
+  --colorBrandBackgroundSubtle: #342e52;
   --colorBlueBackgroundSubtle: #39334c;
   --colorBlueForeground: #e1d7f4;
   --colorSandBackgroundSubtle: #42382b;
   --colorSandForeground: #f0dfbd;
   --colorFocusStrokeOuter: #b8d2ff;
   --colorFocusStrokeInner: #1f1f1f;
-  --colorArtCanvas: #242e41;
-  --colorArtHighlight: #313e57;
-  --colorArtInk: #7086b0;
   --colorTrack: #37435c;
 }
 
 :root[data-typeface="lexend"] { --fontFamilyReading: Lexend, var(--fontFamilyBase); }
 :root[data-typeface="atkinson"] { --fontFamilyReading: 'Atkinson Hyperlegible', var(--fontFamilyBase); }
 :root[data-typeface="serif"] { --fontFamilyReading: Georgia, 'Times New Roman', serif; }
+:root:is([data-typeface="lexend"], [data-typeface="atkinson"], [data-typeface="serif"]) {
+  --fontFamilyHeading: var(--fontFamilyReading);
+}
 :root[data-motion="reduced"] { --durationFast: 0ms; }
 
 @media (prefers-reduced-motion: reduce) {

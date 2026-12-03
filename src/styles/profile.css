@@ -13,7 +13,7 @@
 
 .profile-form fieldset { inline-size: 100%; }
 
-:where(.profile-tools, .profile-results) summary {
+:where(.profile-tools, .profile-results, [data-profile-guide]) summary {
   min-block-size: var(--controlSize);
   padding-block: var(--spacingS);
   color: var(--colorBrandForeground1);
@@ -54,12 +54,24 @@
   display: grid;
   gap: var(--spacingS);
   padding: clamp(1rem, 3vw, 1.75rem);
-  border: 1px solid var(--colorNeutralStroke1);
-  border-radius: var(--borderRadiusLarge);
-  background: linear-gradient(122deg, var(--colorBrandBackgroundSubtle), var(--colorNeutralBackground1) 58%, var(--colorBlueBackgroundSubtle));
+  border-radius: 24px;
+  background: linear-gradient(122deg, var(--colorBrandBackgroundSubtle), var(--colorBlueBackgroundSubtle));
 }
-.profile-result-header h2 { color: var(--colorBrandForeground1); }
+.inner-page .profile-results { margin-block-start: 0; }
+.profile-result-header h1 { color: var(--colorBrandForeground1); font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem); }
+.profile-tips {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 20px;
+  background: var(--colorPaper);
+}
+.profile-tips ul { display: grid; gap: var(--spacingM); padding-inline-start: var(--spacingXL); }
+.profile-tips li::marker { color: var(--colorBrandForeground1); }
+.profile-tips li strong { display: block; }
+.result-options { padding: var(--spacingXS) var(--spacingM); border-radius: 14px; background: var(--colorNeutralBackground1); }
+.result-options[open] { padding-block-end: var(--spacingM); }
+.result-options .field { margin-block-end: var(--spacingS); }
 .profile-reading { display: grid; gap: var(--spacingS); }
+:where(.profile-reading, .profile-tips) h2 { font-size: 1.125rem; }
 
 .profile-bars {
   display: grid;
@@ -79,7 +91,7 @@
 }
 .profile-bar summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto var(--spacingM);
+  grid-template-columns: minmax(0, 1fr) var(--spacingM);
   align-items: center;
   gap: var(--spacingM) var(--spacingS);
   padding: var(--spacingL);
@@ -98,7 +110,7 @@
   color: var(--domain-ink);
   font-size: .875rem;
   font-variant-numeric: tabular-nums;
-  text-align: end;
+  inline-size: fit-content;
 }
 .profile-bar-chevron {
   justify-self: center;
@@ -146,21 +158,16 @@
 }
 .profile-bar-poles span:last-child { text-align: end; }
 
-.profile-bar-description {
-  max-inline-size: none;
+.profile-bar-extra {
+  display: grid;
+  gap: var(--spacingS);
   margin: 0 var(--spacingL) var(--spacingL);
   padding-block-start: var(--spacingS);
   border-block-start: 1px solid var(--colorNeutralStroke1);
 }
 
 @media (max-width: 31rem) {
-  .profile-results { padding: var(--spacingM); }
-  .profile-bar summary {
-    grid-template-columns: minmax(0, 1fr) var(--spacingM);
-    gap: var(--spacingS);
-  }
-  .profile-bar-score { grid-column: 1; justify-self: start; text-align: start; }
-  .profile-bar-chevron { grid-area: 1 / 2; }
+  .profile-bar summary { gap: var(--spacingS); }
   .profile-bar-plot { margin-block: var(--spacingXS); }
 }
 

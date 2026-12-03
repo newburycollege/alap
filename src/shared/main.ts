@@ -38,15 +38,15 @@ function applyPreferences({ surface, typeface, reduceMotion }: Preferences) {
 function initialiseSettings() {
   const dialog = document.querySelector<HTMLDialogElement>('[data-settings]')!
   const open = document.querySelector<HTMLButtonElement>('[data-open-settings]')!
-  const surface = dialog.querySelector<HTMLSelectElement>('#surface')!
+  const surface = [...dialog.querySelectorAll<HTMLInputElement>('[name="surface"]')]
   const typeface = dialog.querySelector<HTMLSelectElement>('#typeface')!
   const reduceMotion = dialog.querySelector<HTMLInputElement>('[name="reduceMotion"]')!
-  const disableStorage = dialog.querySelector<HTMLInputElement>('[name="disableStorage"]')!
+  const remember = dialog.querySelector<HTMLInputElement>('[name="rememberDisplay"]')!
   const status = dialog.querySelector<HTMLElement>('[data-storage-status]')!
   const saved = loadPreferences()
 
   function setControls(preferences: Preferences) {
-    surface.value = preferences.surface
+    for (const control of surface) control.checked = control.value === preferences.surface
     typeface.value = preferences.typeface
     reduceMotion.checked = preferences.reduceMotion
     applyPreferences(preferences)
@@ -54,29 +54,30 @@ function initialiseSettings() {
 
   function changePreferences() {
     const preferences: Preferences = {
-      surface: surface.value as Preferences['surface'],
+      surface: (surface.find(control => control.checked)?.value ?? 'system') as Preferences['surface'],
       typeface: typeface.value as Preferences['typeface'],
       reduceMotion: reduceMotion.checked,
     }
     applyPreferences(preferences)
-    if (disableStorage.checked) return
+    if (!remember.checked) return
 
     try {
       localStorage.setItem(storageKey, JSON.stringify(preferences))
       status.textContent = 'Display preferences saved on this device.'
     } catch {
-      disableStorage.checked = true
+      remember.checked = false
       status.textContent = 'Browser storage is unavailable. Preferences apply to this page.'
     }
   }
 
   setControls(saved ?? defaults)
-  disableStorage.checked = saved === null
+  remember.checked = saved !== null
   open.hidden = false
 
   open.addEventListener('click', () => {
     const current = document.documentElement.dataset
-    surface.value = surfaces.includes(current.surface as Preferences['surface']) ? current.surface! : 'system'
+    const currentSurface = surfaces.includes(current.surface as Preferences['surface']) ? current.surface : 'system'
+    for (const control of surface) control.checked = control.value === currentSurface
     typeface.value = fonts.includes(current.typeface as Preferences['typeface']) ? current.typeface! : 'system'
     reduceMotion.checked = current.motion === 'reduced'
     dialog.showModal()
@@ -85,11 +86,11 @@ function initialiseSettings() {
     button.addEventListener('click', () => dialog.close())
   })
   dialog.addEventListener('close', () => open.focus())
-  for (const control of [surface, typeface, reduceMotion]) {
+  for (const control of [...surface, typeface, reduceMotion]) {
     control.addEventListener('change', changePreferences)
   }
-  disableStorage.addEventListener('change', () => {
-    if (!disableStorage.checked) {
+  remember.addEventListener('change', () => {
+    if (remember.checked) {
       changePreferences()
       return
     }

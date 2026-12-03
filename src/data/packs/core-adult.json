@@ -5,136 +5,152 @@
   "language": "en-GB",
   "tasks": {
     "M01": {
-      "title": "Spot the difference",
-      "instructions": "Compare the two versions and select the rows that differ. Then choose how you compared them.",
-      "why": "This explores whether working piece by piece or looking at the whole pattern helps you notice changes.",
+      "title": "Spot the changes",
+      "instructions": "Tap the pairs that look different.",
+      "why": "This is about how you notice changes.",
       "comparisonLabels": [
-        "Version A",
-        "Version B"
+        "Left",
+        "Right"
       ],
       "rows": [
         {
           "id": "value",
-          "label": "Review time",
-          "first": "Monday, 09:00",
-          "second": "Monday, 09:30",
-          "differs": true
+          "label": "Pair 1",
+          "first": "One circle",
+          "second": "One square",
+          "differs": true,
+          "firstGlyph": "●",
+          "secondGlyph": "■"
         },
         {
           "id": "sequence",
-          "label": "Preparation order",
-          "first": "Review notes → Share outline",
-          "second": "Share outline → Review notes",
-          "differs": true
+          "label": "Pair 2",
+          "first": "Two diamonds",
+          "second": "One diamond",
+          "differs": true,
+          "firstGlyph": "◆ ◆",
+          "secondGlyph": "◆"
         },
         {
           "id": "label",
-          "label": "Final handover",
-          "first": "Send to editing team",
-          "second": "Send to training team",
-          "differs": true
+          "label": "Pair 3",
+          "first": "A solid triangle",
+          "second": "An outlined triangle",
+          "differs": true,
+          "firstGlyph": "▲",
+          "secondGlyph": "△"
         },
         {
           "id": "same",
-          "label": "Reference folder",
-          "first": "Project workspace",
-          "second": "Project workspace",
-          "differs": false
+          "label": "Pair 4",
+          "first": "A star",
+          "second": "A star",
+          "differs": false,
+          "firstGlyph": "✦",
+          "secondGlyph": "✦"
         }
       ],
       "strategies": [
         {
           "id": "piece",
-          "label": "Piece by piece"
+          "label": "One bit at a time"
         },
         {
           "id": "shape",
-          "label": "Overall shape"
+          "label": "All at once"
         }
       ]
     },
     "M02": {
-      "title": "Odd one out",
-      "instructions": "Find the card that follows a different pattern in each round. Show the rule hint whenever you want.",
-      "why": "This explores when examples or an explicit rule help you get started.",
+      "title": "Which one is different?",
+      "instructions": "Tap the tile that doesn’t match the other three.",
+      "why": "This is about how you find a pattern.",
       "rounds": [
         {
           "options": [
             {
               "id": "outline",
-              "label": "Outline → Review"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "draft",
-              "label": "Draft → Review"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "notes",
-              "label": "Notes → Review"
+              "label": "Two dots",
+              "glyph": "● ●"
             },
             {
               "id": "publish",
-              "label": "Publish → Archive"
+              "label": "One dot",
+              "glyph": "●"
             }
           ],
           "answer": "publish",
-          "hint": "Three workflows finish with a review."
+          "hint": "Count the dots on each tile."
         },
         {
           "options": [
             {
               "id": "a",
-              "label": "Pick → Label → Send"
-            },
-            {
-              "id": "b",
-              "label": "Read → Mark → File"
-            },
-            {
-              "id": "c",
-              "label": "Check → Seal → Ship"
+              "label": "Outlined square",
+              "glyph": "□"
             },
             {
               "id": "d",
-              "label": "List → List → Check"
+              "label": "Solid square",
+              "glyph": "■"
+            },
+            {
+              "id": "b",
+              "label": "Outlined square",
+              "glyph": "□"
+            },
+            {
+              "id": "c",
+              "label": "Outlined square",
+              "glyph": "□"
             }
           ],
           "answer": "d",
-          "hint": "Three workflows have a different action at every step."
+          "hint": "Look at the middle of each square."
         }
       ],
       "strategies": [
         {
           "id": "explicit",
-          "label": "See the rule first"
+          "label": "See a hint first"
         },
         {
           "id": "discover",
-          "label": "Try the examples first"
+          "label": "Have a go first"
         }
       ]
     },
     "M03": {
-      "title": "Fill the gaps",
-      "instructions": "Choose a word for each gap. You can change any choice before continuing.",
-      "why": "This explores how you manage several related pieces of information at once.",
+      "title": "Find the missing word",
+      "instructions": "Tap a word to fill the blank.",
+      "why": "This is about how you use the words around a gap.",
       "passage": [
         {
-          "before": "Before editing, ",
+          "before": "Before you edit, ",
           "gap": "g1",
-          "after": " the current file.",
+          "after": " the file.",
           "answer": "copy"
         },
         {
-          "before": "After revising the text, ",
+          "before": "Ask a friend to ",
           "gap": "g2",
-          "after": " the changes with a colleague.",
+          "after": " your changes.",
           "answer": "review"
         },
         {
-          "before": "Once the changes are agreed, ",
+          "before": "When you’re done, ",
           "gap": "g3",
-          "after": " the updated file in the shared folder.",
+          "after": " the file.",
           "answer": "save"
         }
       ],
@@ -164,87 +180,90 @@
       "strategies": [
         {
           "id": "one-gap",
-          "label": "Work through one gap at a time"
+          "label": "One blank at a time"
         },
         {
           "id": "whole",
-          "label": "Read the whole passage first"
+          "label": "Read it all first"
         }
       ]
     },
     "M04": {
-      "title": "Build your ideal 60-minute study session",
-      "instructions": "Choose an activity for each 15-minute slot. Add a predictable agenda if it helps.",
-      "why": "This explores the mix of routine, variety and recovery time that helps you study.",
+      "title": "Plan a study hour",
+      "instructions": "Pick an activity, then tap a time to put it there.",
+      "why": "This is about how you like to spend your study time.",
       "slots": [
-        "0 to 15 minutes",
-        "15 to 30 minutes",
-        "30 to 45 minutes",
-        "45 to 60 minutes"
+        "First 15 min",
+        "Next 15 min",
+        "Next 15 min",
+        "Last 15 min"
       ],
       "tiles": [
         {
           "id": "overview",
-          "label": "Explicit overview"
+          "label": "Get the basics"
         },
         {
           "id": "example",
-          "label": "Worked example"
+          "label": "Try an example"
         },
         {
           "id": "trial",
-          "label": "Hands-on trial"
+          "label": "Have a go"
         },
         {
           "id": "sprint",
-          "label": "10-minute variety sprint"
+          "label": "Mix it up"
         },
         {
           "id": "deep",
-          "label": "Uninterrupted deep focus"
+          "label": "Focus time"
         },
         {
           "id": "reset",
-          "label": "Scheduled reset"
+          "label": "Take a break"
         }
       ],
       "structure": {
         "id": "structure",
-        "label": "Predictable agenda"
+        "label": "Show me the plan first"
       }
     },
     "M05": {
-      "title": "Connect the points",
-      "instructions": "Match each item with its meaning. You can view the first worked pair in either round.",
-      "why": "This explores whether a worked example or a smaller set of choices makes a new pattern easier to use.",
+      "title": "Match the pairs",
+      "instructions": "Tap a card on the left, then pick its match.",
+      "why": "This is about how you make connections.",
       "rounds": [
         {
           "prompts": [
             {
               "id": "p1",
-              "label": "◇"
+              "label": "Star",
+              "glyph": "✦"
             },
             {
               "id": "p2",
-              "label": "▽"
+              "label": "Envelope",
+              "glyph": "✉"
             },
             {
               "id": "p3",
-              "label": "○"
+              "label": "Watch",
+              "glyph": "◷"
             }
           ],
           "meanings": [
             {
               "id": "m3",
-              "label": "Ready to share"
+              "label": "Time"
             },
             {
               "id": "m2",
-              "label": "Keep for later"
+              "label": "Message"
             },
             {
               "id": "m1",
-              "label": "Review next"
+              "label": "Favourite"
             }
           ],
           "pairs": {
@@ -257,45 +276,50 @@
           "prompts": [
             {
               "id": "p1",
-              "label": "A7"
+              "label": "Cup",
+              "glyph": "☕"
             },
             {
               "id": "p2",
-              "label": "B2"
+              "label": "Key",
+              "glyph": "🔑"
             },
             {
               "id": "p3",
-              "label": "C4"
+              "label": "Scissors",
+              "glyph": "✂"
             },
             {
               "id": "p4",
-              "label": "D9"
+              "label": "Bell",
+              "glyph": "🔔"
             },
             {
               "id": "p5",
-              "label": "E5"
+              "label": "Book",
+              "glyph": "📖"
             }
           ],
           "meanings": [
             {
               "id": "m5",
-              "label": "Archive the earlier version"
+              "label": "Read"
             },
             {
               "id": "m4",
-              "label": "Move to the shared folder"
+              "label": "Ring"
             },
             {
               "id": "m3",
-              "label": "Label the file"
+              "label": "Cut"
             },
             {
               "id": "m2",
-              "label": "Check with a colleague"
+              "label": "Unlock"
             },
             {
               "id": "m1",
-              "label": "Make a copy"
+              "label": "Drink"
             }
           ],
           "pairs": {
@@ -310,18 +334,18 @@
       "strategies": [
         {
           "id": "example",
-          "label": "Start with a worked pair"
+          "label": "Show me a pair"
         },
         {
           "id": "trial",
-          "label": "Try some pairs first"
+          "label": "Let me try first"
         }
       ]
     },
     "M06": {
-      "title": "Listen at your pace",
-      "instructions": "Play the clips at a comfortable pace. You can use the visual alternative at any time.",
-      "why": "This explores which listening speeds and backgrounds make speech easier to follow.",
+      "title": "Listen your way",
+      "instructions": "Play the clip or choose to read instead.",
+      "why": "This is about what helps you hear clearly.",
       "speed": {
         "script": "Tomorrow we will meet outside the library. Bring the notes from your last session and a short example you can share with the group.",
         "file": "core-adult-m06-speed.mp3",
@@ -351,27 +375,27 @@
           },
           {
             "id": "pink",
-            "label": "Steady pink noise",
+            "label": "Soft hiss",
             "file": "core-adult-m06-pink.mp3"
           },
           {
             "id": "babble",
-            "label": "Café babble",
+            "label": "Café voices",
             "file": "core-adult-m06-babble.mp3"
           }
         ],
         "choices": [
           {
             "id": "quiet",
-            "label": "Quiet sound helps"
+            "label": "Quiet helps me"
           },
           {
             "id": "no-difference",
-            "label": "The background made little difference"
+            "label": "They felt about the same"
           },
           {
             "id": "chosen-sound",
-            "label": "I prefer background sound I choose"
+            "label": "I like choosing the sound"
           }
         ]
       },
@@ -393,7 +417,7 @@
         ],
         "answer": "notebook"
       },
-      "headphoneCheck": "Are you wearing headphones in a quiet space?",
+      "headphoneCheck": "Are you somewhere quiet?",
       "speeds": [
         {
           "id": "rate-075",
@@ -418,25 +442,25 @@
       ]
     },
     "M07": {
-      "title": "Try reading settings",
-      "instructions": "Try changes to spacing, contrast, line length and font. Keep the settings that help.",
-      "why": "This explores how presentation affects reading comfort.",
+      "title": "Make it easy to read",
+      "instructions": "Try a few looks. Keep the one you like.",
+      "why": "This is about how you like text to look.",
       "reading": "On Saturday, Erin is helping to organise a community workshop. She begins with a list of the materials each group will need. There are four tables, with space for six people at each one. Erin puts spare pens and paper near the door. She also checks the lighting and leaves the window closed so people can hear clearly. When her colleague arrives, they review the first example together. They decide to write the activity steps on a single sheet and give everyone time to read it before they begin.",
       "presets": {
         "spacing": [
           {
             "id": "spacing-115",
-            "label": "1.15",
+            "label": "Closer",
             "value": 1.15
           },
           {
             "id": "spacing-150",
-            "label": "1.5",
+            "label": "Roomy",
             "value": 1.5
           },
           {
             "id": "spacing-180",
-            "label": "1.8",
+            "label": "Extra room",
             "value": 1.8
           }
         ],
@@ -448,12 +472,12 @@
           },
           {
             "id": "surface-cream",
-            "label": "Warm cream",
+            "label": "Warm",
             "value": "#FAF6EE"
           },
           {
             "id": "surface-grey",
-            "label": "Soft grey",
+            "label": "Grey",
             "value": "#F0F2F5"
           },
           {
@@ -465,17 +489,17 @@
         "width": [
           {
             "id": "width-55",
-            "label": "55 characters",
+            "label": "Short",
             "value": 55
           },
           {
             "id": "width-68",
-            "label": "68 characters",
+            "label": "Medium",
             "value": 68
           },
           {
             "id": "width-90",
-            "label": "90 characters",
+            "label": "Long",
             "value": 90
           }
         ],
@@ -504,9 +528,9 @@
       }
     },
     "M08": {
-      "title": "Reveal more context",
-      "instructions": "Reveal as much of the passage as you need to choose the main idea. Then choose how the activity felt.",
-      "why": "This explores how much context makes an unfamiliar task comfortable to approach.",
+      "title": "Uncover the story",
+      "instructions": "Tap Reveal words, then choose what happened.",
+      "why": "This is about how much detail you need to get started.",
       "passage": [
         {
           "text": "A team is preparing a short workshop. The room "
@@ -558,15 +582,15 @@
       "reactions": [
         {
           "id": "puzzle",
-          "label": "Enjoyable puzzle"
+          "label": "I liked the puzzle"
         },
         {
           "id": "hint",
-          "label": "Fine with a hint"
+          "label": "A clue helped"
         },
         {
           "id": "stalled",
-          "label": "Frustrating or stalled"
+          "label": "I felt stuck"
         }
       ],
       "revealSteps": [
@@ -578,41 +602,41 @@
       ]
     },
     "M09": {
-      "title": "Preview feedback",
-      "instructions": "Read four possible responses. Choose which helps you improve and which would make it harder to keep going.",
-      "why": "This explores the timing and framing of feedback that help you use it.",
-      "slip": "A learner writes «Send the final file first, then ask someone to review it».",
+      "title": "Pick a reply",
+      "instructions": "Read the replies. Which would help you most?",
+      "why": "This is about how you like someone to help.",
+      "slip": "You send a file before someone’s had a chance to check it.",
       "previews": [
         {
           "id": "public",
-          "label": "Immediate correction in front of the group",
-          "message": "In front of the group: put the review before the send step."
+          "label": "Say it out loud",
+          "message": "In front of the group: ask for a check before you send it."
         },
         {
           "id": "private",
-          "label": "Private written hint",
-          "message": "Private note: check the order of the last two steps. Which step should happen first?"
+          "label": "Send me a hint",
+          "message": "A note just for you: which step should come first?"
         },
         {
           "id": "worked",
-          "label": "Side-by-side worked example",
-          "message": "Compare «Send → Review» with «Review → Send». A review can catch a problem before the file leaves."
+          "label": "Show me how",
+          "message": "Try it in this order: save it, ask for a check, then send it."
         },
         {
           "id": "strength",
-          "label": "Later summary starting with what worked",
-          "message": "After the activity: you included both steps. Next time, put the review first so there is time to make changes."
+          "label": "Start with what went well",
+          "message": "You got the file ready. Next time, leave time for someone to check it."
         }
       ],
       "qualifier": {
         "id": "rapport",
-        "label": "Depends on how well I know the tutor"
+        "label": "It depends who says it"
       }
     },
     "M10": {
-      "title": "Proofread a short passage",
-      "instructions": "Select a word or phrase wherever you would make a change. Choose a review habit you would use again.",
-      "why": "This explores what helps you notice and check your work before using it elsewhere.",
+      "title": "Spot a slip",
+      "instructions": "Tap anything you’d change.",
+      "why": "This is about how you check your work.",
       "sentences": [
         [
           {
@@ -679,19 +703,19 @@
       "habits": [
         {
           "id": "checklist",
-          "label": "Follow a short checklist"
+          "label": "Use a list"
         },
         {
           "id": "listen",
-          "label": "Listen back before finishing"
+          "label": "Listen back"
         },
         {
           "id": "independent",
-          "label": "Review in my own order"
+          "label": "Check it my way"
         },
         {
           "id": "reset",
-          "label": "Take a break before reviewing"
+          "label": "Take a break"
         }
       ],
       "readAloudFile": "core-adult-m10-read-aloud.mp3",
@@ -1488,56 +1512,56 @@
     },
     "modifiers": {
       "PRE-PLAN": {
-        "title": "Advance agenda and preparation time",
-        "personal": "Read the activity outline and prepare one question before you start.",
+        "title": "See the plan first",
+        "personal": "Look over the plan before you start. Write down one question.",
         "tutor": "Share the short agenda and materials in advance.",
         "avoid": "Introduce a new routine with no preparation time."
       },
       "LOW-BABBLE": {
-        "title": "Quiet setting and clean audio",
-        "personal": "Choose a quiet seat or use headphones with clean recordings.",
+        "title": "Find a quiet spot",
+        "personal": "Try a quieter seat or a clear recording.",
         "tutor": "Offer a quieter seat and a clean version of recordings.",
         "avoid": "Play competing speech during essential instructions."
       },
       "PACE-0.85": {
-        "title": "Adjustable audio speed",
-        "personal": "Slow the recording to 0.85× for the first pass and replay a short section.",
+        "title": "Slow the clip down",
+        "personal": "Try 0.85× for the first listen. Replay tricky bits.",
         "tutor": "Provide pitch-preserved speed controls and a transcript.",
         "avoid": "Make a single playback at a fixed speed the only way to hear key instructions."
       },
       "TYPO-AIR": {
-        "title": "Airy typography and low-glare layout",
-        "personal": "Use comfortable spacing and a background that reduces glare.",
+        "title": "Give the words some room",
+        "personal": "Try wider line spacing and a background that feels easy on your eyes.",
         "tutor": "Supply editable, left-aligned text with generous spacing.",
         "avoid": "Use crowded justified blocks as the only version of a handout."
       },
       "SAFE-REHEARSE": {
-        "title": "Time to rehearse before speaking",
-        "personal": "Practise your first sentence privately before sharing with a group.",
+        "title": "Practise before you speak",
+        "personal": "Try your first sentence on your own before sharing it.",
         "tutor": "Offer thinking time and a written or recorded response option.",
         "avoid": "Call on someone with no time to prepare."
       },
       "FEEDBACK-WARM": {
-        "title": "Private feedback with a clear next step",
-        "personal": "Ask for one concrete change you can try on your next attempt.",
+        "title": "Ask for one next step",
+        "personal": "Ask someone to tell you one thing to try next.",
         "tutor": "Give specific private feedback and name one achievable next step.",
         "avoid": "Correct a small slip publicly without explaining what to try."
       },
       "CHUNK-4": {
-        "title": "Worked examples and small chunks",
-        "personal": "Use one worked example and practise up to four steps at a time.",
+        "title": "Start with an example",
+        "personal": "Try one example and work through a few steps at a time.",
         "tutor": "Pair a short sequence of steps with one complete example.",
         "avoid": "Introduce several new steps while asking learners to track another resource."
       },
       "TRANSITION-CUE": {
-        "title": "Clear transition cues",
-        "personal": "Plan an ending point before switching activities.",
+        "title": "Plan when to switch",
+        "personal": "Decide what you’ll finish before moving on.",
         "tutor": "Preview the next activity and allow a short transition.",
         "avoid": "Switch tasks immediately while someone is still working."
       },
       "SPRINT-NOVELTY": {
-        "title": "Short varied study sprints",
-        "personal": "Use 10 to 15 minute tasks and change the example when attention drops.",
+        "title": "Try short bursts",
+        "personal": "Try a short task. Switch the example when you need a change.",
         "tutor": "Vary the examples or format while keeping each aim clear.",
         "avoid": "Extend repeated practice long after the learner can use the pattern."
       }
@@ -1545,13 +1569,13 @@
     "conflicts": {
       "predictable-variety": {
         "title": "Predictable Container, Varied Content",
-        "personal": "Keep the same study sequence and switch examples in 10 to 15 minute sprints. Mark when you will move on.",
+        "personal": "Keep a familiar plan. Change the examples or activities every 10 to 15 minutes.",
         "tutor": "Share a fixed outline with transition cues. Vary the short tasks within it.",
         "avoid": "Change the agenda without warning or repeat the same task throughout."
       },
       "chosen-sound": {
-        "title": "Self-chosen sound with clear speech",
-        "personal": "Try instrumental focus audio through headphones for independent work. Pause it for instructions or dialogue.",
+        "title": "Choose your own background sound",
+        "personal": "Try music without words while you work. Pause it when someone speaks.",
         "tutor": "Preserve a quiet option and allow a learner to choose steady sound for independent work.",
         "avoid": "Use unpredictable overlapping speech as background during instructions."
       }

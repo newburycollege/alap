@@ -4,66 +4,81 @@ import { button, choiceGroup, details, element, labelledGroup, pressedButton, to
 
 export function differences(ctx: Activity) {
   const task = ctx.pack.tasks.M01
-  const group = labelledGroup('Compare the versions', 'activity-list')
+  const group = labelledGroup('Shape pairs', 'puzzle-pairs')
+  group.querySelector('legend')!.className = 'visually-hidden'
+  const labels = element('div', undefined, 'pair-head')
+  labels.setAttribute('aria-hidden', 'true')
+  labels.append(...task.comparisonLabels.map(label => element('span', label)))
+  group.append(labels)
   const selected = ctx.list('differences')
-  for (const row of task.rows) {
+  for (const [index, row] of task.rows.entries()) {
     const active = selected.includes(row.id)
     const comparison = pressedButton('', active, () => ctx.change('differences', toggleValue(selected, row.id)), `diff-${row.id}`)
-    comparison.classList.add('diff-card')
-    const heading = element('span', row.label, 'diff-title')
-    if (active) heading.append(element('span', '✓ Selected', 'small state-mark'))
-    const versions = element('span', undefined, 'diff-versions')
-    for (const [index, sample] of [row.first, row.second].entries()) {
-      const line = element('span', undefined, 'diff-version')
-      const label = element('span', task.comparisonLabels[index], 'small muted')
-      const content = element('span', sample)
-      content.lang = ctx.pack.language
-      line.append(label, content)
-      versions.append(line)
+    comparison.classList.add('diff-card', 'puzzle-card')
+    comparison.dataset.domainTone = ['D1', 'D2', 'D5', 'D6'][index]
+    comparison.setAttribute('aria-label', `${row.label}. Left, ${row.first}. Right, ${row.second}.`)
+    for (const shape of [row.firstGlyph, row.secondGlyph]) {
+      const glyph = element('span', shape, 'puzzle-glyph')
+      glyph.setAttribute('aria-hidden', 'true')
+      comparison.append(glyph)
     }
-    comparison.append(heading, versions)
+    const check = element('span', '✓', 'puzzle-check')
+    check.setAttribute('aria-hidden', 'true')
+    comparison.append(check)
     group.append(comparison)
   }
-  ctx.root.append(group, choiceGroup(ctx, 'strategy', 'How did you compare the versions?', task.strategies))
+  ctx.root.append(group)
+  if (selected.length || ctx.get('strategy')) {
+    ctx.root.append(choiceGroup(ctx, 'strategy', 'How did you look?', task.strategies))
+  }
 }
 
 export function oddOneOut(ctx: Activity) {
   const task = ctx.pack.tasks.M02
-  task.rounds.forEach((round, index) => {
-    const key = `round-${index}`
-    const group = labelledGroup(`Round ${index + 1}`)
-    const hint = details('Show rule hint', element('p', round.hint))
-    hint.open = ctx.list('hints').includes(key)
-    hint.addEventListener('toggle', () => {
-      const opened = ctx.list('hints').includes(key)
-      if (hint.open === opened) return
-      if (hint.open && !ctx.get(key) && !ctx.list('hintCues').includes(key) && ctx.record('rule')) {
-        ctx.change('hintCues', [...ctx.list('hintCues'), key], false)
-      }
-      ctx.change('hints', toggleValue(ctx.list('hints'), key), false)
-    })
-    const grid = element('div', undefined, 'odd-grid')
-    const selected = round.options.some(option => option.id === ctx.get(key)) ? ctx.get(key) : ''
-    const cards = round.options.map((option, position) => {
-      const card = pressedButton(option.label, selected === option.id, () => ctx.change(key, option.id), `${key}-${option.id}`)
-      card.lang = ctx.pack.language
-      card.tabIndex = selected ? Number(selected === option.id) - 1 : -Number(position !== 0)
-      card.addEventListener('keydown', event => {
-        const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }
-        if (!(event.key in moves) && event.key !== 'Home' && event.key !== 'End') return
-        event.preventDefault()
-        const target = event.key === 'Home' ? 0 : event.key === 'End' ? cards.length - 1
-          : (position + moves[event.key] + cards.length) % cards.length
-        for (const [index, option] of cards.entries()) option.tabIndex = index === target ? 0 : -1
-        cards[target].focus()
-      })
-      return card
-    })
-    grid.append(...cards)
-    group.append(grid, hint)
-    ctx.root.append(group)
+  const index = ctx.panel
+  const round = task.rounds[index]
+  const key = `round-${index}`
+  const group = labelledGroup(`Round ${index + 1} of ${task.rounds.length}`, 'odd-round')
+  const hint = details('Show a hint', element('p', round.hint))
+  hint.open = ctx.list('hints').includes(key)
+  hint.addEventListener('toggle', () => {
+    const opened = ctx.list('hints').includes(key)
+    if (hint.open === opened) return
+    if (hint.open && !ctx.get(key) && !ctx.list('hintCues').includes(key) && ctx.record('rule')) {
+      ctx.change('hintCues', [...ctx.list('hintCues'), key], false)
+    }
+    ctx.change('hints', toggleValue(ctx.list('hints'), key), false)
   })
-  ctx.root.append(choiceGroup(ctx, 'strategy', 'What would help on another round?', task.strategies))
+  const grid = element('div', undefined, 'odd-grid')
+  const selected = round.options.some(option => option.id === ctx.get(key)) ? ctx.get(key) : ''
+  const cards = round.options.map((option, position) => {
+    const card = pressedButton('', selected === option.id, () => ctx.change(key, option.id), `${key}-${option.id}`)
+    card.classList.add('puzzle-card', 'odd-card')
+    card.dataset.domainTone = index === 0 ? 'D2' : 'D3'
+    card.setAttribute('aria-label', `Tile ${position + 1}, ${option.label}`)
+    const glyph = element('span', option.glyph, 'puzzle-glyph')
+    const check = element('span', '✓', 'puzzle-check')
+    glyph.setAttribute('aria-hidden', 'true')
+    check.setAttribute('aria-hidden', 'true')
+    card.append(glyph, check)
+    card.tabIndex = selected ? Number(selected === option.id) - 1 : -Number(position !== 0)
+    card.addEventListener('keydown', event => {
+      const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }
+      if (!(event.key in moves) && event.key !== 'Home' && event.key !== 'End') return
+      event.preventDefault()
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? cards.length - 1
+        : (position + moves[event.key] + cards.length) % cards.length
+      for (const [index, option] of cards.entries()) option.tabIndex = index === target ? 0 : -1
+      cards[target].focus()
+    })
+    return card
+  })
+  grid.append(...cards)
+  group.append(grid, hint)
+  ctx.root.append(group)
+  if (index === task.rounds.length - 1 && (selected || ctx.get('strategy'))) {
+    ctx.root.append(choiceGroup(ctx, 'strategy', 'What helps you start?', task.strategies))
+  }
 }
 
 interface ReadingPreferences {
@@ -99,7 +114,7 @@ export function applyReadingPreferences(pack: DomainPack, answer: Answer) {
 export function typography(ctx: Activity) {
   const task = ctx.pack.tasks.M07
   const reading = element('div', undefined, 'practice-reading')
-  const paragraph = element('p', task.reading)
+  const paragraph = element('p', task.reading.match(/[^.!?]+[.!?]/gu)?.slice(0, 3).join('').trim() ?? task.reading)
   paragraph.lang = ctx.pack.language
   reading.append(paragraph)
   const defaults = { spacing: 'spacing-150', surface: 'surface-light', width: 'width-68', typeface: 'system' } as const
@@ -126,6 +141,7 @@ export function typography(ctx: Activity) {
   }
 
   const controls = element('div', undefined, 'reading-controls')
+  const more = element('div', undefined, 'reading-controls')
   for (const [key, label] of groups) {
     const group = labelledGroup(label)
     const row = element('div', undefined, 'choice-row')
@@ -136,15 +152,17 @@ export function typography(ctx: Activity) {
       }, `${key}-${option.id}`))
     }
     group.append(row)
-    controls.append(group)
+    if (key === 'width' || key === 'typeface') more.append(group)
+    else controls.append(group)
   }
-  const apply = button('Apply to my profile', () => {
+  controls.append(details('More reading options', more))
+  const apply = button('Keep this look', () => {
     const selected = Object.fromEntries(groups.map(([key]) => [key, ctx.get(key, defaults[key])]))
     const delta = groups.filter(([key]) => selected[key] !== defaults[key]).length
     ctx.record('layout', delta)
     ctx.changes({ applied: 'yes', profileReading: groups.map(([key]) => selected[key]), ...selected }, false)
     applyReadingPreferences(ctx.pack, selected)
-    ctx.announce('Reading settings applied.')
+    ctx.announce('Look saved for this check-in.')
   }, 'apply-reading')
   ctx.root.append(reading, controls, apply)
   updatePreview()
@@ -154,7 +172,7 @@ export function ambiguity(ctx: Activity) {
   const task = ctx.pack.tasks.M08
   const passage = element('p', undefined, 'practice-reading ambiguity-passage')
   passage.lang = ctx.pack.language
-  const revealLabel = element('label', 'Context revealed')
+  const revealLabel = element('label', 'Words revealed')
   revealLabel.htmlFor = 'context-reveal'
   const range = element('input')
   range.id = revealLabel.htmlFor
@@ -167,7 +185,7 @@ export function ambiguity(ctx: Activity) {
   const decrease = button('Reveal less', () => step(Number(range.value) - 1), 'less-context')
   const increase = button('Reveal more', () => step(Number(range.value) + 1), 'more-context')
   const controls = element('div', undefined, 'reveal-controls')
-  controls.append(decrease, range, increase)
+  controls.append(increase, decrease)
   const glossary = element('dl', undefined, 'plain-list')
 
   function updateDisplay() {
@@ -177,13 +195,13 @@ export function ambiguity(ctx: Activity) {
     range.setAttribute('aria-valuetext', `${percent}% of the context revealed`)
     level.textContent = `${percent}%`
     passage.replaceChildren(...task.passage.map(segment =>
-      document.createTextNode(!segment.revealAt || percent >= segment.revealAt ? segment.text : '[hidden word]')))
+      !segment.revealAt || percent >= segment.revealAt
+        ? document.createTextNode(segment.text) : element('span', '[hidden word]', 'hidden-word')))
     decrease.disabled = chosen === 0
     increase.disabled = chosen === task.revealSteps.length - 1
-    decrease.textContent = chosen > 0 ? `−${percent - task.revealSteps[chosen - 1]}%` : '−10%'
-    increase.textContent = chosen < task.revealSteps.length - 1 ? `+${task.revealSteps[chosen + 1] - percent}%` : '+10%'
-    decrease.setAttribute('aria-label', 'Reveal less context')
-    increase.setAttribute('aria-label', 'Reveal more context')
+    decrease.textContent = 'Hide a word'
+    increase.textContent = 'Reveal words'
+    increase.classList.add('button-primary')
     glossary.replaceChildren()
     if (percent === 100) {
       for (const segment of task.passage) {
@@ -202,29 +220,38 @@ export function ambiguity(ctx: Activity) {
   }
 
   range.addEventListener('input', () => step(Number(range.value)))
+  const rangeControls = element('div', undefined, 'reveal-range')
   const header = element('div', undefined, 'reveal-label')
   header.append(revealLabel, level)
-  ctx.root.append(header, controls, passage, glossary,
-    choiceGroup(ctx, 'gist', 'What is the main idea?', task.gist),
-    choiceGroup(ctx, 'strategy', 'How did this activity feel?', task.reactions))
+  rangeControls.append(header, range)
+  ctx.root.append(passage, controls, details('Use the slider', rangeControls), glossary,
+    choiceGroup(ctx, 'gist', 'What happened?', task.gist))
+  if (ctx.get('gist') || ctx.get('strategy')) {
+    ctx.root.append(choiceGroup(ctx, 'strategy', 'How did it feel?', task.reactions))
+  }
   updateDisplay()
 }
 
 export function feedback(ctx: Activity) {
   const task = ctx.pack.tasks.M09
-  ctx.root.append(element('p', task.slip, 'practice-reading'))
-  const icons = ['↗', '✎', '⇄', '◷']
-  task.previews.forEach((preview, index) => {
-    const panel = details(preview.label, element('p', preview.message))
-    const icon = element('span', icons[index], 'feedback-icon')
-    icon.setAttribute('aria-hidden', 'true')
-    panel.querySelector('summary')?.prepend(icon)
-    ctx.root.append(panel)
-  })
-  ctx.root.append(
-    choiceGroup(ctx, 'helps', 'Helps me improve most', task.previews),
-    choiceGroup(ctx, 'avoid', 'Would make it harder to keep going', task.previews),
-    pressedButton(task.qualifier.label, ctx.get('rapport') === task.qualifier.id, () =>
-      ctx.change('rapport', ctx.get('rapport') ? '' : task.qualifier.id), 'feedback-rapport'),
-  )
+  const key = ctx.panel === 0 ? 'helps' : 'avoid'
+  const response = task.previews.find(preview => preview.id === ctx.get(key))
+  const icon = ['↗', '✎', '⇄', '◷']
+  ctx.root.append(element('p', task.slip, 'feedback-scenario'))
+  const options = labelledGroup(ctx.panel === 0 ? 'Helps me most' : 'Makes it harder', 'feedback-options')
+  for (const [index, preview] of task.previews.entries()) {
+    const selected = response?.id === preview.id
+    const choice = pressedButton('', selected, () => ctx.change(key, preview.id), `${key}-${preview.id}`)
+    choice.classList.add('feedback-choice')
+    const mark = element('span', icon[index], 'feedback-icon')
+    mark.setAttribute('aria-hidden', 'true')
+    choice.append(mark, element('span', preview.label), element('span', preview.message, 'feedback-message'))
+    choice.setAttribute('aria-label', `${preview.label}. ${preview.message}`)
+    options.append(choice)
+  }
+  ctx.root.append(options)
+  if (ctx.panel === 1) {
+    ctx.root.append(pressedButton(task.qualifier.label, ctx.get('rapport') === task.qualifier.id, () =>
+      ctx.change('rapport', ctx.get('rapport') ? '' : task.qualifier.id), 'feedback-rapport'))
+  }
 }
