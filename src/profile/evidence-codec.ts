@@ -1,8 +1,9 @@
-import { comparisonIds, comparisons, firstComparisons, pairCount } from '../assessment/design.ts'
+import { comparisonIds, comparisons, isRecall, pairCount } from '../assessment/design.ts'
 import { direction, findingKinds, maxActions, outcomeMargin, type EvidenceProfile, type Finding } from '../assessment/evidence.ts'
 import { crc16Ccitt, decodeProfile, profileFragment } from './codec.ts'
 
 const version = 0x20
+const recallFlags: Record<EvidenceProfile['recall'], number> = { none: 0, 'earlier-visit': 1, 'same-session': 4 }
 const checksumOffset = 1 + comparisonIds.length * 3
 const bytesLength = checksumOffset + 2
 const tokenLength = Math.ceil(bytesLength * 4 / 3)
@@ -32,16 +33,16 @@ function validFinding(finding: Finding, index: number) {
   return comparisons[comparisonIds[index]].time
 }
 
-function validProfile({ findings, returned, example }: EvidenceProfile) {
-  return typeof returned === 'boolean' && typeof example === 'boolean' && findings.length === comparisonIds.length &&
-    findings.every((finding, index) => validFinding(finding, index) && (returned || index < firstComparisons.length || finding.pairs === 0))
+function validProfile({ findings, recall, example }: EvidenceProfile) {
+  return Object.hasOwn(recallFlags, recall) && typeof example === 'boolean' && findings.length === comparisonIds.length &&
+    findings.every((finding, index) => validFinding(finding, index) && (recall !== 'none' || !isRecall(comparisonIds[index]) || finding.pairs === 0))
 }
 
 export function encodeEvidenceProfile(profile: EvidenceProfile): string {
   if (!validProfile(profile)) throw new RangeError('Invalid evidence profile')
   const bytes = new Uint8Array(bytesLength)
   const view = new DataView(bytes.buffer)
-  bytes[0] = version | Number(profile.returned) | (Number(profile.example) << 1)
+  bytes[0] = version | recallFlags[profile.recall] | (Number(profile.example) << 1)
   profile.findings.forEach(({ kind, pairs, correct, actions }, index) => {
     const offset = 1 + 3 * index
     const state = pairs < pairCount ? pairs : findingKinds.indexOf(kind) + 2
@@ -60,9 +61,9 @@ export function decodeEvidenceProfile(fragment: string): EvidenceProfile | null 
   if (!match) return null
   const bytes = Uint8Array.from(atob(match[1].replaceAll('-', '+').replaceAll('_', '/')), character => character.charCodeAt(0))
   const view = new DataView(bytes.buffer)
-  if ((bytes[0] & 0xfc) !== version || view.getUint16(checksumOffset) !== crc16Ccitt(bytes.subarray(0, checksumOffset))) return null
+  if ((bytes[0] & 0xf8) !== version || view.getUint16(checksumOffset) !== crc16Ccitt(bytes.subarray(0, checksumOffset))) return null
   const result: EvidenceProfile = {
-    returned: Boolean(bytes[0] & 1), example: Boolean(bytes[0] & 2),
+    recall: bytes[0] & 4 ? 'same-session' : bytes[0] & 1 ? 'earlier-visit' : 'none', example: Boolean(bytes[0] & 2),
     findings: comparisonIds.map((_, index) => {
       const offset = 1 + 3 * index
       const word = (bytes[offset] << 16) | (bytes[offset + 1] << 8) | bytes[offset + 2]

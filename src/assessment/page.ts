@@ -1,8 +1,8 @@
-import { comparisons, isDisplay, retentionSources } from './design.ts'
+import { comparisons, isDisplay } from './design.ts'
 import { buildEvidenceProfile, maxActions, maxTimedSeconds, type TrialResult } from './evidence.ts'
-import { buildRounds, type Round } from './rounds.ts'
+import { buildRounds, canPresentRound, type Round } from './rounds.ts'
 import { getCard, type Card, type Line } from './stimuli.ts'
-import { draftKey, followupKey, pendingResults, readSession, removeSession, returnDelay, writeSession, type Progress, type Session } from './storage.ts'
+import { draftKey, readEarlierVisit, readSession, removeEarlierVisit, removeSession, writeSession, type Progress, type Session } from './storage.ts'
 import { encodeEvidenceProfile } from '../profile/evidence-codec.ts'
 import '../styles/assessment.css'
 
@@ -16,13 +16,11 @@ const finished = find('[data-finished]')
 const heading = find('[data-work] h2')
 const meter = find<HTMLProgressElement>('[data-progress]')
 const resultLink = find<HTMLAnchorElement>('[data-result-link]')
-const saveReturn = find<HTMLButtonElement>('[data-keep-return]')
 const displayControl = form.querySelector<HTMLInputElement>('[name="keepDisplay"]')!
 const forceColors = matchMedia('(forced-colors: active)')
 
 let session: Session
 let plan: Round[] = []
-let firstPlan: Round[] = []
 let round: Round
 let card: Card
 let progress: Progress
@@ -55,8 +53,6 @@ function focus(target: HTMLElement) {
 }
 
 function say(text: string) { find('[data-status]').textContent = text }
-function storageKey() { return session.phase === 'first' ? draftKey : followupKey }
-function results() { return pendingResults(session) }
 function resultUrl(hash: string) { return new URL('../profile/' + hash, location.href).href }
 
 function showScreen(screen: HTMLElement) {
@@ -69,28 +65,17 @@ function existingValue(key: string) {
 }
 
 function saveCurrent(explicit = false) {
-  const key = storageKey()
-  if (!explicit && (saved === null || existingValue(key) !== saved)) return false
-  if (!writeSession(key, session)) return false
+  if (!explicit && (saved === null || existingValue(draftKey) !== saved)) return false
+  if (!writeSession(session)) return false
   saved = JSON.stringify(session)
   return true
 }
 
-function dateLabel(date: number) {
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
-}
-
 function refreshSetup() {
-  const draft = readSession(draftKey)
-  const earlier = readSession(followupKey)
-  find('[data-draft-box]').hidden = draft === null
-  find('[data-return-box]').hidden = earlier === null
-  if (earlier?.readyAt) {
-    const opensNow = Date.now() >= earlier.readyAt
-    find<HTMLButtonElement>('[data-open-return]').disabled = !opensNow
-    find('[data-return-note]').textContent = opensNow
-      ? 'Your short return visit is ready.' : `Come back from ${dateLabel(earlier.readyAt)} to see what you remember.`
-  }
+  find('[data-draft-box]').hidden = readSession() === null
+  const earlier = readEarlierVisit()
+  find('[data-earlier-box]').hidden = earlier === null
+  if (earlier) find<HTMLAnchorElement>('[data-earlier-link]').href = resultUrl(encodeEvidenceProfile(earlier))
 }
 
 function displaySignature() {
@@ -364,17 +349,14 @@ function draw(target?: keyof typeof focusSelectors) {
   }
 }
 
-function canReturn(roundToCheck: Round) {
-  const source = retentionSources[roundToCheck.id as keyof typeof retentionSources]
-  return firstPlan.some((entry, index) => entry.id === source && entry.form === roundToCheck.form && session.first[index] !== null)
-}
-
 function enterCard() {
   stopAudio()
-  if (session.phase === 'return') {
-    while (results().length < plan.length && !canReturn(plan[results().length])) results().push(null)
+  const { results } = session
+  while (results.length < plan.length && !canPresentRound(plan, results, results.length)) {
+    results.push(null)
+    session.progress = null
   }
-  const index = results().length
+  const index = results.length
   if (index >= plan.length) {
     finish()
     return
@@ -411,15 +393,14 @@ function enterCard() {
 async function startSession(state: Session, snapshot: string | null) {
   if (starting || setup.hidden) return
   starting = true
-  if (state.phase === 'first' && !state.keepDisplay && !forceColors.matches) {
+  if (!state.keepDisplay && !forceColors.matches) {
     try { fontUsable = (await document.fonts.load('400 1rem "Atkinson Hyperlegible"')).length > 0 }
     catch { fontUsable = false }
   }
   if (state.progress) state.progress.interrupted = true
   session = state
   saved = snapshot
-  firstPlan = buildRounds(session.seed, 'first')
-  plan = session.phase === 'first' ? firstPlan : buildRounds(session.seed, 'return')
+  plan = buildRounds(session.seed)
   enterCard()
   starting = false
 }
@@ -438,7 +419,7 @@ function currentResult(): TrialResult | null {
 }
 
 function commit() {
-  results().push(currentResult())
+  session.results.push(currentResult())
   session.progress = null
   saveCurrent()
   enterCard()
@@ -446,33 +427,20 @@ function commit() {
 
 function skip(area = false) {
   const current = comparisons[round.id].area
+  const { results } = session
   do {
-    results().push(null)
-  } while (area && plan[results().length] && comparisons[plan[results().length].id].area === current)
+    results.push(null)
+  } while (area && plan[results.length] && comparisons[plan[results.length].id].area === current)
   session.progress = null
   saveCurrent()
   enterCard()
 }
 
-function hasReturnPairs() {
-  const trained = buildRounds(session.seed, 'return').filter(canReturn)
-  return trained.some(candidate => trained.some(other => other.id === candidate.id && other.pair === candidate.pair &&
-    other.condition !== candidate.condition))
-}
-
 function finish() {
   stopAudio()
-  if (saved && existingValue(storageKey()) === saved) removeSession(storageKey(), session.seed)
-  const profile = buildEvidenceProfile(firstPlan, session.first, session.phase === 'return' ? plan : [], session.later)
+  if (saved && existingValue(draftKey) === saved) removeSession(session.seed)
+  const profile = buildEvidenceProfile(plan, session.results)
   resultLink.href = resultUrl(encodeEvidenceProfile(profile))
-  const canSave = session.phase === 'first' && hasReturnPairs()
-  saveReturn.hidden = !canSave
-  saveReturn.disabled = false
-  saveReturn.textContent = readSession(followupKey) ? 'Replace saved return visit' : 'Save a return visit'
-  find('[data-finish-note]').textContent = canSave
-    ? 'See what helped today. Save a short return visit if you’d like to see what sticks tomorrow.'
-    : 'See where the rounds showed a pattern and where there’s more to try.'
-  find('[data-finish-status]').textContent = ''
   showScreen(finished)
   focus(find('#finish-heading'))
 }
@@ -499,39 +467,37 @@ form.addEventListener('submit', async event => {
   const start = form.querySelector<HTMLButtonElement>('[type="submit"]')!
   start.disabled = true
   const keepDisplay = choices.has('keepDisplay') || forceColors.matches
-  await startSession({ version: 2, seed: crypto.getRandomValues(new Uint32Array(1))[0], phase: 'first', timing: choices.has('timing'),
-    keepDisplay, readyAt: null, first: [], later: [], progress: null }, null)
+  await startSession({ version: 3, seed: crypto.getRandomValues(new Uint32Array(1))[0], timing: choices.has('timing'),
+    keepDisplay, results: [], progress: null }, null)
   start.disabled = false
 })
 
 find('[data-open-draft]').addEventListener('click', () => {
-  const draft = readSession(draftKey)
+  const draft = readSession()
   if (!draft) return refreshSetup()
   void startSession(draft, existingValue(draftKey))
 })
-find('[data-open-return]').addEventListener('click', () => {
-  const followup = readSession(followupKey)
-  if (!followup?.readyAt || followup.readyAt > Date.now()) return refreshSetup()
-  void startSession(followup, existingValue(followupKey))
+find('[data-delete-draft]').addEventListener('click', () => {
+  const draft = readSession()
+  if (draft && removeSession(draft.seed)) say('Saved activity removed.')
+  else say('The browser couldn’t remove these saved activities.')
+  refreshSetup()
+  focus(find('#check-in-title'))
 })
-for (const [selector, key] of [['[data-delete-draft]', draftKey], ['[data-delete-return]', followupKey]] as const) {
-  find(selector).addEventListener('click', () => {
-    const current = readSession(key)
-    if (current && removeSession(key, current.seed)) say('Saved activity removed.')
-    else say('The browser couldn’t remove these saved activities.')
-    refreshSetup()
-    focus(find('#check-in-title'))
-  })
-}
+find('[data-delete-earlier]').addEventListener('click', () => {
+  say(removeEarlierVisit() ? 'Saved profile removed.' : 'The browser couldn’t remove this profile.')
+  refreshSetup()
+  focus(find('#check-in-title'))
+})
 
 find('[data-skip]').addEventListener('click', () => skip())
 find('[data-skip-area]').addEventListener('click', () => skip(true))
 find('[data-pause]').addEventListener('click', () => {
   checkInterrupted()
   player?.pause()
-  const existing = readSession(storageKey())
+  const existing = readSession()
   const save = find<HTMLButtonElement>('[data-save]')
-  save.textContent = existing && saved !== existingValue(storageKey()) ? 'Replace saved draft' : 'Save my place'
+  save.textContent = existing && saved !== existingValue(draftKey) ? 'Replace saved draft' : 'Save my place'
   const alreadySaved = saveCurrent()
   save.hidden = alreadySaved
   find('[data-leave]').hidden = !alreadySaved
@@ -550,16 +516,6 @@ find('[data-save]').addEventListener('click', () => {
   find('[data-leave]').hidden = !stored
   find('[data-pause-note]').textContent = stored ? 'Saved here. You can come back in this browser.' : 'This browser couldn’t save your place. Keep this tab open to carry on.'
   focus(stored ? find('[data-leave]') : find('#pause-heading'))
-})
-saveReturn.addEventListener('click', () => {
-  const readyAt = Date.now() + returnDelay
-  const snapshot: Session = { ...session, phase: 'return', readyAt, later: [], progress: null }
-  const stored = writeSession(followupKey, snapshot)
-  saveReturn.hidden = stored
-  find('[data-finish-status]').textContent = stored
-    ? `Saved here. Return to the activities in this browser from ${dateLabel(readyAt)}.`
-    : 'This browser couldn’t save a return visit. You can still open today’s profile.'
-  if (stored) focus(resultLink)
 })
 
 try {

@@ -1,4 +1,4 @@
-import { comparisonIds, comparisons, pairCount, type ComparisonId, type Condition } from './design.ts'
+import { comparisonIds, comparisons, isRecall, pairCount, type ComparisonId, type Condition } from './design.ts'
 import type { Round } from './rounds.ts'
 
 export interface TrialResult {
@@ -23,7 +23,7 @@ export interface Finding {
 
 export interface EvidenceProfile {
   findings: Finding[]
-  returned: boolean
+  recall: 'same-session' | 'earlier-visit' | 'none'
   example: boolean
 }
 
@@ -105,9 +105,8 @@ export function compareTrials(id: ComparisonId, rounds: readonly Round[], result
   return summary(actionDifferences.some(value => value !== 0) ? 'mixed' : 'similar')
 }
 
-export function buildEvidenceProfile(first: readonly Round[], firstResults: readonly (TrialResult | null)[],
-  later: readonly Round[] = [], laterResults: readonly (TrialResult | null)[] = []): EvidenceProfile {
-  const rounds = [...first, ...later]
-  const results = [...first.map((_, index) => firstResults[index] ?? null), ...later.map((_, index) => laterResults[index] ?? null)]
-  return { findings: comparisonIds.map(id => compareTrials(id, rounds, results)), returned: later.length > 0, example: false }
+export function buildEvidenceProfile(rounds: readonly Round[], results: readonly (TrialResult | null)[],
+  recall: EvidenceProfile['recall'] = 'same-session'): EvidenceProfile {
+  const findings = comparisonIds.map(id => recall === 'none' && isRecall(id) ? noFinding() : compareTrials(id, rounds, results))
+  return { findings, recall, example: false }
 }

@@ -171,7 +171,7 @@ function moveTiles(input: readonly Tile[], [first, second]: readonly number[]): 
 }
 
 function ruleCard(round: Round, random: () => number): Card {
-  const returning = round.id === 'rule-recall'
+  const recalling = round.id === 'rule-recall'
   const move = machineMoves[round.form]
   const machine = `${machines[round.form]} machine`
   const sample = tiles
@@ -180,10 +180,10 @@ function ruleCard(round: Round, random: () => number): Card {
     [1, 4, 3, 0, 2], [2, 3, 0, 4, 1], [4, 0, 2, 1, 3],
     [1, 3, 4, 2, 0], [3, 2, 1, 0, 4], [2, 0, 1, 3, 4],
   ]
-  const start = returning ? 3 : 0
+  const start = recalling ? 3 : 0
   return {
-    instructions: returning ? 'Use the rule you learned for this machine.' : 'See how the machine changes the tiles. Then try it on new tiles.',
-    study: returning ? undefined : round.condition === 0
+    instructions: recalling ? 'Use the rule you learned for this machine.' : 'See how the machine changes the tiles. Then try it on new tiles.',
+    study: recalling ? undefined : round.condition === 0
       ? [{ label: machine }, { label: `Swap the ${positions[move[0]]} and ${positions[move[1]]} tiles. Leave the others in place.` }]
       : [{ label: machine }, { label: 'Tiles in', tiles: sample }, { label: 'Tiles out', tiles: moveTiles(sample, move) }],
     questions: rows.slice(start, start + 3).map(row => {
@@ -202,7 +202,7 @@ const wordForms = [
 const wordObjects = [[0, 1], [2, 3], [1, 2], [3, 4], [4, 0], [2, 1], [0, 3], [4, 2]]
 
 function wordCard(round: Round, random: () => number): Card {
-  const returning = round.id === 'word-recall'
+  const recalling = round.id === 'word-recall'
   const [first, second, ending] = wordForms[round.form]
   const [one, two] = wordObjects[round.form].map(index => tiles[index])
   const other = tiles.find(tile => tile !== one && tile !== two)!
@@ -213,7 +213,7 @@ function wordCard(round: Round, random: () => number): Card {
       ? { label: `${word} means ${quantity === 1 ? 'one' : 'two'} ${tile.label.toLowerCase()}${quantity === 2 ? 's' : ''}` }
       : { label: word, tiles: Array<Tile>(quantity).fill(tile) }
   })
-  const questions = returning ? [
+  const questions = recalling ? [
     question(`Which word means one ${one.label.toLowerCase()}?`, { label: first }, labels(second, first + ending), random,
       { lines: [{ tiles: [one] }] }),
     question(`Which word means one ${two.label.toLowerCase()}?`, { label: second }, labels(first, second + ending), random,
@@ -226,8 +226,8 @@ function wordCard(round: Round, random: () => number): Card {
       { lines: [{ tiles: [two, two] }] }),
   ]
   return {
-    instructions: returning ? 'Use what you remember about these words.' : 'Learn the words. Look at what changes when there are two.',
-    study: returning ? undefined : study,
+    instructions: recalling ? 'Use what you remember about these words.' : 'Learn the words. Look at what changes when there are two.',
+    study: recalling ? undefined : study,
     questions,
   }
 }

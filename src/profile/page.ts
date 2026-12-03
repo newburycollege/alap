@@ -1,4 +1,4 @@
-import { comparisonIds, comparisons, firstComparisons, pairCount, retentionSources, type ComparisonId, type Measure } from '../assessment/design.ts'
+import { comparisonIds, comparisons, isRecall, pairCount, practiceComparisons, recallComparisons, type ComparisonId, type Measure } from '../assessment/design.ts'
 import { direction, maxActions, type EvidenceProfile, type Finding } from '../assessment/evidence.ts'
 import { domains, type PortableProfile } from './model.ts'
 import { encodeProfile } from './codec.ts'
@@ -95,7 +95,10 @@ function findingCard(id: ComparisonId, finding: Finding, comparisonNote?: string
     const measure = measures[comparison.measure]
     evidence.append(title, rows, element('p', `Recorded actions are ${measure.title.toLowerCase()}, up to ${maxActions} per card.`, 'small muted'))
   } else {
-    evidence.append(element('p', 'We need a completed card in both conditions to compare a pair.', 'small muted'))
+    const detail = isRecall(id)
+      ? 'A recall comparison uses two completed learning cards and their matching recall cards.'
+      : 'We need a completed card in both conditions to compare a pair.'
+    evidence.append(element('p', detail, 'small muted'))
   }
   const result = direction(finding.kind)
   if (comparisonNote) evidence.append(element('p', comparisonNote))
@@ -114,7 +117,7 @@ function showTips(ideas: string[]) {
 
 function renderEvidence(profile: EvidenceProfile) {
   heading.textContent = 'Your learning profile'
-  caption.textContent = profile.example ? 'Example profile' : profile.returned ? 'Activities and return visit' : 'Your first visit'
+  caption.textContent = profile.example ? 'Example profile' : profile.recall === 'same-session' ? 'Results from this assessment' : 'Results from a previous version'
   find('#comparisons-heading').textContent = 'Your activity findings'
   find('[data-profile-explanation]').hidden = false
   const byId = (id: ComparisonId) => profile.findings[comparisonIds.indexOf(id)]
@@ -128,28 +131,25 @@ function renderEvidence(profile: EvidenceProfile) {
   })
   showTips([...new Set(toTry)])
   const cards = element('div', undefined, 'profile-bars')
-  for (const id of firstComparisons) {
+  for (const id of practiceComparisons) {
     const later = delayed(id)
     const immediate = direction(byId(id).kind)
     const recalled = later ? direction(byId(later).kind) : null
     const note = immediate && recalled && immediate.condition !== recalled.condition
-      ? 'A different method helped in the return visit. Check what held up later below.' : undefined
+      ? 'A different method helped during recall. See what you remembered below.' : undefined
     cards.append(findingCard(id, byId(id), note))
   }
-  const later = element('div', undefined, 'profile-followup')
-  later.append(element('h3', 'What stuck later?'))
-  if (profile.returned) {
-    const recall = element('div', undefined, 'profile-bars')
-    for (const id of Object.keys(retentionSources) as (keyof typeof retentionSources)[]) recall.append(findingCard(id, byId(id)))
-    later.append(recall)
-  } else if (profile.example) {
-    later.append(element('p', 'A saved return visit checks what you remember after a day.', 'muted'))
-  } else {
-    const link = element('a', 'Find my saved return visit', 'text-link')
-    link.href = '../assess/'
-    later.append(element('p', 'If you saved a return visit, open it in this browser after a day.'), link)
-  }
-  content.replaceChildren(cards, later)
+  content.replaceChildren(cards)
+  if (profile.recall === 'none') return
+  const memory = element('div', undefined, 'profile-recall')
+  const explanation = profile.recall === 'same-session'
+    ? 'These puzzles checked what you could use after doing other activities in the same assessment.'
+    : 'This earlier version checked what you remembered on a separate visit.'
+  memory.append(element('h3', 'What you remembered'), element('p', explanation, 'muted'))
+  const recall = element('div', undefined, 'profile-bars')
+  for (const id of recallComparisons) recall.append(findingCard(id, byId(id)))
+  memory.append(recall)
+  content.append(memory)
 }
 
 async function renderLegacy(profile: PortableProfile, current: number) {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import test from 'node:test'
-import { comparisonIds, comparisons, firstComparisons, pairCount, retentionSources } from '../src/assessment/design.ts'
+import { comparisonIds, comparisons, isRecall, pairCount, practiceComparisons, recallComparisons, recallSources } from '../src/assessment/design.ts'
 import { buildEvidenceProfile, compareTrials } from '../src/assessment/evidence.ts'
-import { buildRounds, seededRandom } from '../src/assessment/rounds.ts'
+import { buildRounds, canPresentRound, seededRandom } from '../src/assessment/rounds.ts'
 import { getCard } from '../src/assessment/stimuli.ts'
 import { decodeEvidenceProfile, decodeResultsLink, encodeEvidenceProfile } from '../src/profile/evidence-codec.ts'
 import { exampleProfile } from '../src/profile/example.ts'
@@ -12,10 +12,11 @@ import { createQrGraphic, maximumQrVersion } from '../src/profile/qr.ts'
 test('each of ten comparisons has fresh, balanced forms and a stable presentation order', async () => {
   const audioFiles = new Set()
   for (let seed = 0; seed < 40; seed++) {
-    const plan = buildRounds(seed, 'first')
-    assert.deepEqual(plan, buildRounds(seed, 'first'))
-    assert.equal(plan.length, 80)
-    for (const id of firstComparisons) {
+    const plan = buildRounds(seed)
+    assert.deepEqual(plan, buildRounds(seed))
+    assert.equal(plan.length, 96)
+    assert.deepEqual(plan.slice(0, 80), buildRounds(seed, 'earlier-visit').slice(0, 80))
+    for (const id of practiceComparisons) {
       const subset = plan.filter(round => round.id === id)
       const cells = []
       const forms = new Set()
@@ -38,24 +39,49 @@ test('each of ten comparisons has fresh, balanced forms and a stable presentatio
         if (card.audio) audioFiles.add(card.audio.file)
       }
     }
-    for (const round of buildRounds(seed, 'return')) {
-      const trained = plan.find(entry => entry.id === retentionSources[round.id] && entry.form === round.form)
-      assert.equal(trained.condition, round.condition)
-      assert.equal(trained.pair, round.pair)
-      assert.notEqual(trained.optionSeed, round.optionSeed)
-      const card = getCard(round)
-      assert.equal(card.study, undefined)
-      assert.equal(card.questions.length, comparisons[round.id].items)
-      assert.notDeepEqual(card.questions, getCard(trained).questions)
+    for (const id of recallComparisons) {
+      const trained = plan.filter(entry => entry.id === recallSources[id])
+      const recalled = plan.filter(entry => entry.id === id)
+      assert.equal(recalled.length, trained.length)
+      assert.ok(plan.indexOf(recalled[0]) - plan.indexOf(trained.at(-1)) > 8)
+      recalled.forEach((round, index) => {
+        const original = trained[index ^ 1]
+        assert.equal(original.form, round.form)
+        assert.equal(original.condition, round.condition)
+        assert.equal(original.pair, round.pair)
+        assert.notEqual(original.optionSeed, round.optionSeed)
+        const card = getCard(round)
+        assert.equal(card.study, undefined)
+        assert.equal(card.questions.length, comparisons[id].items)
+        assert.notDeepEqual(card.questions, getCard(original).questions)
+      })
     }
   }
   assert.equal(audioFiles.size, 24)
   await Promise.all([...audioFiles].map(file => access(new URL(`../public/audio/${file}`, import.meta.url))))
 })
 
-const reading = buildRounds(37, 'first').filter(round => round.id === 'typeface')
+const reading = buildRounds(37).filter(round => round.id === 'typeface')
 const findings = change => compareTrials('typeface', reading, reading.map(change))
 const trial = (correct, actions = 0, seconds = null) => ({ correct, actions, seconds })
+
+test('recall uses completed learning pairs and completed intervening cards within the same sequence', () => {
+  const plan = buildRounds(40)
+  const index = plan.findIndex(round => round.id === 'word-recall')
+  const initial = plan.slice(0, index).map(round => trial(comparisons[round.id].items))
+  assert.equal(canPresentRound(plan, initial, index), true)
+
+  const missingPractice = [...initial]
+  missingPractice[plan.findIndex(round => round.id === 'words' && round.pair === plan[index].pair && round.condition === 1)] = null
+  assert.equal(canPresentRound(plan, missingPractice, index), false)
+
+  const noIntervening = initial.map((result, position) => ['feedback', 'rule-recall'].includes(plan[position].id) ? null : result)
+  assert.equal(canPresentRound(plan, noIntervening, index), false)
+  const feedback = plan.findIndex(round => round.id === 'feedback')
+  noIntervening[feedback] = trial(0)
+  noIntervening[feedback + 1] = trial(0)
+  assert.equal(canPresentRound(plan, noIntervening, index), true)
+})
 
 test('missing, weak or contradictory evidence cannot become a recommendation', () => {
   assert.equal(findings(() => null).kind, 'untried')
@@ -82,7 +108,7 @@ test('time is optional and needs usable comparisons with adequate outcomes', () 
   assert.equal(findings(({ condition }) => trial(3, 0, condition ? 9 : 10)).kind, 'similar')
   assert.equal(findings(({ condition, pair }) => trial(3, 0, pair === 3 ? null : condition ? 8 : 13)).kind, 'similar')
   assert.equal(findings(({ condition, pair }) => trial(3, pair === 2 ? condition : 0, condition ? 8 : 13)).kind, 'mixed')
-  const listening = buildRounds(1, 'first').filter(round => round.id === 'sound')
+  const listening = buildRounds(1).filter(round => round.id === 'sound')
   assert.equal(compareTrials('sound', listening, listening.map(({ condition }) => trial(3, 0, condition ? 8 : 13))).kind, 'similar')
 })
 
@@ -96,6 +122,9 @@ test('profiles share twelve findings within QR budget, including sixteen correct
   assert.deepEqual(decodeResultsLink(url.href), { format: 'evidence', profile: example })
   assert.ok(createQrGraphic(url).version <= maximumQrVersion)
   assert.equal(decodeResultsLink('https://newburycollege.github.io/alap/profile/#p=EDhTPDlSVUpAVSU3Ik1OCfsAAH6T').format, 'legacy')
+  const earlier = '#p=IwAYxQEYyhAMxwEYygiYxAEYaBAVBwEYygEYaAAYxQEYaAASk00X'
+  assert.equal(decodeEvidenceProfile(earlier).recall, 'earlier-visit')
+  assert.equal(encodeEvidenceProfile(decodeEvidenceProfile(earlier)), earlier)
   for (const malformed of [encoded + '\n', encoded + '=', '#p=' + 'A'.repeat(52), encoded.replace(/^#p=./, '#p=A')]) {
     assert.equal(decodeEvidenceProfile(malformed), null)
   }
@@ -108,8 +137,8 @@ test('profiles share twelve findings within QR budget, including sixteen correct
 test('every generated profile round-trips, including incomplete and unusually mixed results', () => {
   const random = seededRandom(6875)
   for (let seed = 0; seed < 200; seed++) {
-    const plan = buildRounds(seed, 'first')
-    const later = seed % 2 ? buildRounds(seed, 'return') : []
+    const recall = seed % 2 ? 'same-session' : 'none'
+    const plan = buildRounds(seed).filter(round => recall === 'same-session' || !isRecall(round.id))
     const respond = ({ id, condition }) => {
       if (random() < seed % 10 / 20) return null
       const items = comparisons[id].items
@@ -117,9 +146,9 @@ test('every generated profile round-trips, including incomplete and unusually mi
       if (seed % 3 === 1) return trial(items, 0, condition ? 18 : 10)
       return trial(Math.floor(random() * (items + 1)), Math.floor(random() * 4))
     }
-    const profile = buildEvidenceProfile(plan, plan.map(respond), later, later.map(respond))
+    const profile = buildEvidenceProfile(plan, plan.map(respond), recall)
     assert.deepEqual(decodeEvidenceProfile(encodeEvidenceProfile(profile)), profile)
-    assert.equal(profile.returned, later.length > 0)
+    assert.equal(profile.recall, recall)
     assert.ok(profile.findings.every(finding => finding.pairs <= pairCount))
   }
 })

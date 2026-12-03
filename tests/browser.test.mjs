@@ -5,6 +5,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { decodeEvidenceProfile } from '../src/profile/evidence-codec.ts'
 import { buildRounds } from '../src/assessment/rounds.ts'
+import { comparisons, isRecall } from '../src/assessment/design.ts'
 import { getCard } from '../src/assessment/stimuli.ts'
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader'
 
@@ -279,9 +280,9 @@ test('the actual shared-profile SVG QR stays within version 6 and decodes to the
 })
 
 const seed = 2272026
-const plan = buildRounds(seed, 'first')
-const firstDraftKey = 'alap.assessment.v2.draft'
-const returnDraftKey = 'alap.assessment.v2.return'
+const plan = buildRounds(seed)
+const draftKey = 'alap.assessment.v2.draft'
+const earlierVisitKey = 'alap.assessment.v2.return'
 
 async function startAssessment(page) {
   await page.addInitScript(value => {
@@ -332,7 +333,7 @@ async function completePicks(page, card, { start = 0, missed = false } = {}) {
   await page.getByRole('button', { name: 'Next card', exact: true }).click()
 }
 
-test('one universal journey produces paired results and supports a saved return visit', { timeout: 90_000 }, async () => {
+test('one universal journey completes the comparisons and recall before opening the profile', { timeout: 90_000 }, async () => {
   await withPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }, async page => {
     const failures = []
     page.on('pageerror', error => failures.push(error.message))
@@ -347,7 +348,7 @@ test('one universal journey produces paired results and supports a saved return 
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
     await page.getByRole('button', { name: 'Save my place' }).click()
     await page.getByRole('link', { name: 'Return home', exact: true }).waitFor()
-    const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), firstDraftKey)
+    const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), draftKey)
     assert.equal(saved.seed, seed)
     assert.equal(saved.progress.question, 1)
     await openRoute(page, 'assess/')
@@ -361,41 +362,55 @@ test('one universal journey produces paired results and supports a saved return 
         await page.getByRole('button', { name: 'Show note' }).click()
         await page.getByRole('button', { name: 'Hide reference' }).click()
       }
-      await completePicks(page, card, { missed: round.id === 'sound' && round.condition === 1 && round.pair !== 3 })
+      if (isRecall(round.id)) {
+        assert.equal(await page.getByRole('button', { name: 'Show reference' }).count(), 0)
+        assert.equal(await page.getByRole('link', { name: 'Open my profile' }).count(), 0)
+      }
+      const missed = (round.id === 'sound' && round.condition === 1 && round.pair !== 3) ||
+        (round.id === 'rule-recall' && round.condition === 0 && round.pair !== 0)
+      await completePicks(page, card, { missed })
     }
-    assert.equal(await page.evaluate(key => localStorage.getItem(key), firstDraftKey), null)
-    await page.getByRole('button', { name: 'Save a return visit', exact: true }).click()
-    const followup = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), returnDraftKey)
-    assert.equal(followup.first.length, 80)
-    assert.ok(followup.first.every(result => result === null || result.seconds === null))
-    const href = await page.getByRole('link', { name: 'Open my profile' }).getAttribute('href')
-    const results = decodeEvidenceProfile(new URL(href).hash)
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
+    await page.getByRole('link', { name: 'Open my profile' }).click()
+    const results = decodeEvidenceProfile(new URL(page.url()).hash)
     assert.equal(results.findings[1].kind, 'b-actions')
     assert.equal(results.findings[2].kind, 'a-outcome')
     assert.equal(results.findings[3].kind, 'partial', 'A transcript cannot contribute to a listening pair')
     assert.equal(results.findings[6].correct[0], 16)
-    assert.equal(results.returned, false)
-    assert.deepEqual(failures, [])
-
-    await openRoute(page, 'assess/')
-    const returnButton = page.getByRole('button', { name: 'Continue return visit' })
-    assert.equal(await returnButton.isDisabled(), true)
-    await page.clock.setFixedTime(new Date(followup.readyAt + 120_000))
-    await page.reload()
-    await returnButton.click()
-    for (const round of buildRounds(seed, 'return')) {
-      const card = await prepareCard(page, round)
-      assert.equal(await page.getByRole('button', { name: 'Show reference' }).count(), 0)
-      await completePicks(page, card, { missed: round.id === 'rule-recall' && round.condition === 0 && round.pair !== 0 })
-    }
-    await page.getByRole('link', { name: 'Open my profile' }).click()
-    const updated = decodeEvidenceProfile(new URL(page.url()).hash)
-    assert.equal(updated.returned, true)
-    assert.equal(updated.findings[10].kind, 'b-outcome')
-    assert.equal(updated.findings[11].pairs, 4)
-    assert.equal(await page.evaluate(key => localStorage.getItem(key), returnDraftKey), null)
+    assert.equal(results.recall, 'same-session')
+    assert.equal(results.findings[10].kind, 'b-outcome')
+    assert.equal(results.findings[11].pairs, 4)
+    await page.getByText('These puzzles checked what you could use after doing other activities in the same assessment.').waitFor()
     await page.locator('[data-finding="rule-recall"]').getByText('More details picked out', { exact: false }).waitFor()
     assert.deepEqual(failures, [])
+  })
+})
+
+test('earlier local drafts resume inline and saved results still open', async () => {
+  await withPage({}, async page => {
+    await openRoute(page, 'assess/')
+    const first = plan.filter(round => !isRecall(round.id)).map(round => ({ correct: comparisons[round.id].items, actions: 0, seconds: null }))
+    const earlier = { version: 2, seed, timing: false, keepDisplay: false, first, later: [], progress: null }
+    await page.evaluate(({ earlier, draft, saved }) => {
+      localStorage.setItem(draft, JSON.stringify({ ...earlier, phase: 'first', readyAt: null }))
+      localStorage.setItem(saved, JSON.stringify({ ...earlier, phase: 'return', readyAt: Date.now() + 24 * 60 * 60 * 1000 }))
+    }, { earlier, draft: draftKey, saved: earlierVisitKey })
+    await page.reload()
+    const savedProfile = page.getByRole('link', { name: 'Open saved profile' })
+    const savedHref = await savedProfile.getAttribute('href')
+    const decoded = decodeEvidenceProfile(new URL(savedHref).hash)
+    assert.equal(decoded.recall, 'none')
+    assert.equal(decoded.findings[0].pairs, 4)
+    await page.getByRole('button', { name: 'Resume activities' }).click()
+    await page.getByRole('heading', { name: 'What stuck?' }).waitFor()
+    assert.equal(await page.locator('[data-card]').getAttribute('data-variant'), 'rule-recall')
+    await page.getByRole('button', { name: 'Skip activity', exact: true }).click()
+    await page.getByRole('link', { name: 'Open my profile' }).click()
+    const profile = decodeEvidenceProfile(new URL(page.url()).hash)
+    assert.equal(profile.recall, 'same-session')
+    assert.equal(profile.findings[0].pairs, 4)
+    assert.equal(profile.findings[10].kind, 'untried')
+    assert.notEqual(await page.evaluate(key => localStorage.getItem(key), earlierVisitKey), null)
   })
 })
 

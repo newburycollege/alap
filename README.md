@@ -1,6 +1,6 @@
 # ALAP
 
-Adult Learning Acquisition Profile is a browser-based tool for exploring the conditions that help adults learn. The four public routes provide display preferences, a profile link reader and QR sharing. One untimed assessment uses short, paired activities to compare reading, listening, following plans and learning new material. Learners can save their place locally, share a profile or return to see what they remember.
+Adult Learning Acquisition Profile is a browser-based tool for exploring the conditions that help adults learn. The four public routes provide display preferences, a profile link reader and QR sharing. One untimed assessment uses short, paired activities to compare reading, listening, following plans and learning new material. Memory activities happen later in the same assessment. Learners can save their place locally and share their profile at the end.
 
 ## Develop and verify
 

@@ -6,7 +6,6 @@ export const comparisonIds = [
 ] as const
 export type ComparisonId = typeof comparisonIds[number]
 export type Condition = 0 | 1
-export type Phase = 'first' | 'return'
 export type Measure = 'references' | 'replays' | 'changes'
 
 interface Comparison {
@@ -83,21 +82,22 @@ export const comparisons: Record<ComparisonId, Comparison> = {
     description: 'Fix sample routes after a general reminder or a hint about which step to look at.',
   },
   'rule-recall': {
-    name: 'Using a rule later', area: 'Recall the patterns', tone: 'D5', conditions: ['Learned from a rule', 'Learned from an example'],
-    next: ['Write a short rule in your own words and try it on something new the next day.', 'Keep one worked example and try a fresh problem the next day.'],
+    name: 'Using a rule again', area: 'What stuck?', tone: 'D5', conditions: ['Learned from a rule', 'Learned from an example'],
+    next: ['Write a short rule in your own words, switch to another task, then try it on a fresh problem.', 'Keep one worked example. Try a fresh problem after working on something else.'],
     measure: 'changes', time: false, items: 3,
-    description: 'Use the rules you learned on your first visit on a different day and with new starting tiles.',
+    description: 'Use rules you learned earlier on a fresh set of tiles, without the original examples.',
   },
   'word-recall': {
-    name: 'Remembering words later', area: 'Recall the words', tone: 'D6', conditions: ['Learned from text', 'Learned with pictures'],
-    next: ['Recall a short meaning for each new word the next day, then check it.', 'Use a picture to bring a new word to mind, then check it the next day.'],
+    name: 'Remembering words', area: 'What stuck?', tone: 'D6', conditions: ['Learned from text', 'Learned with pictures'],
+    next: ['After doing something else, recall a short meaning for each new word and check it.', 'Pair each new word with a picture, then see what you can recall after another task.'],
     measure: 'changes', time: false, items: 3,
-    description: 'Recall the invented words you learned on your first visit and apply the endings again.',
+    description: 'Recall the invented words you learned earlier and use their endings in a different set of questions.',
   },
 }
 
-export const firstComparisons = comparisonIds.slice(0, 10)
-export const returnComparisons = ['rule-recall', 'word-recall'] as const
-export const retentionSources = { 'rule-recall': 'rules', 'word-recall': 'words' } as const
+export const practiceComparisons = comparisonIds.slice(0, 10)
+export const recallComparisons = ['rule-recall', 'word-recall'] as const
+export const recallSources = { 'rule-recall': 'rules', 'word-recall': 'words' } as const
+export const isRecall = (id: ComparisonId): id is typeof recallComparisons[number] => id === 'rule-recall' || id === 'word-recall'
 export const isAudio = (id: ComparisonId) => id === 'sound' || id === 'pace'
 export const isDisplay = (id: ComparisonId) => id === 'typeface' || id === 'background'

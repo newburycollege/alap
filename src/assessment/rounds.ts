@@ -1,4 +1,5 @@
-import { firstComparisons, pairCount, returnComparisons, retentionSources, type ComparisonId, type Condition, type Phase } from './design.ts'
+import { isRecall, pairCount, practiceComparisons, recallComparisons, recallSources, type ComparisonId, type Condition } from './design.ts'
+import type { TrialResult } from './evidence.ts'
 
 export interface Round {
   id: ComparisonId
@@ -29,18 +30,9 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return copy
 }
 
-export function buildRounds(seed: number, phase: Phase): Round[] {
-  if (phase === 'return') {
-    const original = buildRounds(seed, 'first')
-    return returnComparisons.flatMap(id => {
-      const source = retentionSources[id]
-      return original.filter(round => round.id === source).reverse().map(round => ({
-        ...round, id, optionSeed: (round.optionSeed ^ 0x9e3779b9) >>> 0,
-      }))
-    })
-  }
+export function buildRounds(seed: number, recallOrder: 'same-session' | 'earlier-visit' = 'same-session'): Round[] {
   const random = seededRandom(seed)
-  return firstComparisons.flatMap(id => {
+  const practice = practiceComparisons.flatMap(id => {
     const order = shuffle([0, 1, 2, 3], random)
     return Array.from({ length: pairCount }, (_, pair) => {
       // The four combinations balance first condition and form assignment independently.
@@ -52,4 +44,24 @@ export function buildRounds(seed: number, phase: Phase): Round[] {
       }))
     }).flat()
   })
+  const recall = recallComparisons.flatMap(id => {
+    const trained = practice.filter(round => round.id === recallSources[id])
+    // Keep the pair order for similar gaps between study and recall, reversing the cards in each pair.
+    const ordered = recallOrder === 'earlier-visit' ? trained.reverse() : trained.map((_, index) => trained[index ^ 1])
+    return ordered.map(round => ({ ...round, id, optionSeed: (round.optionSeed ^ 0x9e3779b9) >>> 0 }))
+  })
+  return [...practice, ...recall]
+}
+
+export function canPresentRound(plan: readonly Round[], results: readonly (TrialResult | null)[], index: number) {
+  const { id, pair } = plan[index]
+  if (!isRecall(id)) return true
+
+  const source = recallSources[id]
+  const start = plan.findIndex(round => round.id === source)
+  const end = start + pairCount * 2
+  const learned = plan.slice(start, end).every((round, offset) => round.pair !== pair || Boolean(results[start + offset]))
+  const recallStart = plan.findIndex(round => round.id === id)
+  const intervening = results.slice(end, recallStart).filter(result => result !== null)
+  return learned && intervening.length >= 2
 }
