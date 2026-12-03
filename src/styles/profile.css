@@ -177,3 +177,40 @@
   .profile-bar-plot::after { background: CanvasText; border-color: Canvas; forced-color-adjust: none; }
   .profile-bar-chevron { border-color: ButtonText; }
 }
+
+.profile-results > .profile-reading { margin-block: 0; }
+.profile-reading { gap: 1rem; }
+.profile-reading > h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+.finding-card { border-inline-start: .25rem solid var(--domain-ink); }
+.finding-card summary { min-block-size: 4rem; }
+.finding-title { display: grid; gap: .2rem; }
+.finding-title strong { font-size: 1.075rem; }
+.profile-followup { display: grid; gap: .75rem; margin-block-start: 1.5rem; }
+.profile-followup h3 { font-family: var(--fontFamilyHeading); font-size: 1.375rem; }
+.profile-bar-extra { padding-block-start: .875rem; gap: .75rem; }
+.evidence-rows { display: grid; gap: .75rem; margin: 0; }
+.evidence-row { display: grid; gap: .375rem; }
+.evidence-row dt { font-weight: 650; }
+.evidence-row dd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .125rem .75rem; margin: 0; }
+.evidence-plot {
+  display: block;
+  block-size: .5rem;
+  border-radius: 1rem;
+  background: var(--colorTrack);
+  overflow: hidden;
+}
+.evidence-plot::after {
+  content: '';
+  display: block;
+  block-size: 100%;
+  inline-size: var(--fill);
+  border-radius: inherit;
+  background: var(--domain-ink);
+}
+.result-options > p + p { margin-block-start: .75rem; }
+.result-options [data-share-link] { margin-block-start: .25rem; }
+.result-options .field { margin-block-start: .75rem; }
+@media (forced-colors: active) {
+  .evidence-plot { border: 1px solid CanvasText; }
+  .evidence-plot::after { background: Highlight; forced-color-adjust: none; }
+}

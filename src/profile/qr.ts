@@ -1,5 +1,5 @@
 import { qrcodegen } from '../vendor/qrcodegen.ts'
-import { decodeProfile } from './codec.ts'
+import { decodeResultsLink } from './evidence-codec.ts'
 
 export const quietZone = 4
 export const maximumQrVersion = 6
@@ -12,7 +12,7 @@ export interface QrGraphic {
 
 export function createQrGraphic(link: URL): QrGraphic {
   if (!['https:', 'http:'].includes(link.protocol) || link.search || link.username ||
-      link.password || !decodeProfile(link.hash).ok) {
+      link.password || !decodeResultsLink(link.hash)) {
     throw new RangeError('Expected an ALAP profile link')
   }
   const { QrCode, QrSegment } = qrcodegen

@@ -2,94 +2,94 @@
 <html lang="en-GB">
 <head>
   <!-- shell:head -->
-  <title>Check-in | ALAP</title>
-  <meta name="description" content="Ten little activities to find out what helps you learn.">
+  <title>Learning activities | ALAP</title>
+  <meta name="description" content="Try short learning puzzles and find what helps you reach the same outcome with less effort.">
 </head>
 <body class="check-in-page">
   <!-- shell:header -->
-  <main id="main-content" class="page-width inner-page narrow" tabindex="-1">
-    <section class="check-in-setup" aria-labelledby="check-in-title" data-check-in-setup>
-      <h1 id="check-in-title" tabindex="-1">What are you learning?</h1>
-      <p class="intro">Pick a set of activities. Take your time.</p>
-      <div class="notice draft-notice" data-draft-notice hidden>
-        <div>
-          <h2>Pick up where you left off</h2>
-          <p data-draft-context></p>
-          <div class="choice-row">
-            <button type="button" class="button button-primary" data-resume-draft>Resume saved check-in</button>
-            <button type="button" class="button button-subtle" data-delete-draft>Delete draft</button>
-          </div>
+  <main id="main-content" class="page-width inner-page narrow assessment-main" tabindex="-1">
+    <section aria-labelledby="check-in-title" data-setup>
+      <h1 id="check-in-title" tabindex="-1">Let’s try a few ways to learn.</h1>
+      <p class="intro">Read, listen and solve short puzzles. See what makes each task easier for you.</p>
+      <div class="assessment-notice" data-return-box hidden>
+        <h2>What stuck?</h2>
+        <p data-return-note></p>
+        <div class="actions">
+          <button type="button" class="button button-primary" data-open-return>Continue return visit</button>
+          <button type="button" class="button button-subtle" data-delete-return>Delete return visit</button>
         </div>
       </div>
-      <form class="check-in-form" data-check-in-form hidden>
-        <fieldset class="context-options">
-          <legend class="visually-hidden">Activity set</legend>
-          <div class="context-grid">
-            <label class="card context-option">
-              <input type="radio" name="pack" value="core-adult" checked>
-              <span class="context-art" aria-hidden="true"><alap-icon name="grid" /></span>
-              <strong>Everyday learning</strong>
-            </label>
-            <label class="card context-option">
-              <input type="radio" name="pack" value="sla-core">
-              <span class="context-art context-art-spanish" aria-hidden="true"><alap-icon name="globe" /></span>
-              <strong>Spanish practice</strong>
-            </label>
-          </div>
-        </fieldset>
-        <div class="choice-row setup-actions">
-          <button type="submit" class="button button-primary">Start <alap-icon name="arrow-right" /></button>
-          <a class="text-link" href="../profile/#p=EDhTPDlSVUpAVSU3Ik1OCfsAAH6T">Example results</a>
+      <div class="assessment-notice" data-draft-box hidden>
+        <h2>Pick up where you left off</h2>
+        <div class="actions">
+          <button type="button" class="button button-primary" data-open-draft>Resume activities</button>
+          <button type="button" class="button button-subtle" data-delete-draft>Delete saved draft</button>
         </div>
-        <details class="activity-details privacy-options">
-          <summary>Access and privacy options</summary>
-          <label class="checkbox-row"><input type="checkbox" name="atMode" aria-describedby="access-help"> Leave timing out of my results</label>
-          <p id="access-help" class="small muted">Choose this for a screen reader, keyboard, voice or switch controls.</p>
-          <label class="checkbox-row"><input type="checkbox" name="reduceMotion"> Reduce motion</label>
-          <label class="checkbox-row"><input type="checkbox" name="telemetry" aria-describedby="cue-help"> Use hints from my actions</label>
-          <p id="cue-help" class="small muted">Your results can use time spent, replays and changes to answers. These hints stay on your device unless you share the results.</p>
-          <p class="small muted" data-at-note hidden>Turning timing off also turns off hints from your actions.</p>
-          <label class="checkbox-row"><input type="checkbox" name="saveDrafts"> Let me save a draft</label>
-          <p class="small muted">A saved draft stays in this browser.</p>
+      </div>
+      <div class="assessment-notice" data-legacy-box hidden>
+        <h2>Earlier saved answers</h2>
+        <p>You can open a snapshot of your earlier answers here.</p>
+        <a class="text-link" data-legacy-link>Open earlier result</a>
+      </div>
+      <form class="assessment-options" data-start-form hidden>
+        <div class="actions">
+          <button class="button button-primary" type="submit">Start activities <alap-icon name="arrow-right" /></button>
+          <a class="text-link" href="../profile/#example">Example profile</a>
+        </div>
+        <p class="small muted">Seven activities, each with short cards. There’s no timer and you can pause at any point.</p>
+        <details class="activity-details">
+          <summary>Access options</summary>
+          <label class="checkbox-row"><input type="checkbox" name="keepDisplay"> Keep my display settings for reading</label>
+          <p class="small muted">You can still read the cards. We’ll leave out the font and background comparisons.</p>
+          <label class="checkbox-row"><input type="checkbox" name="timing"> Include time as an extra clue</label>
+          <p class="small muted">Leave this off if you use assistive controls or need more time. Answers and actions such as replays still count.</p>
+        </details>
+        <details class="activity-details">
+          <summary>What we use for your profile</summary>
+          <p>We compare the details you pick out and the steps you take, like reopening a note. Your answers stay on this device. Saving a draft and sharing a profile are your choices.</p>
         </details>
       </form>
       <noscript><p>Turn on JavaScript to try the activities.</p><a href="../profile/">Open results</a></noscript>
     </section>
-    <section class="task-screen" aria-labelledby="activity-heading" data-task-screen hidden>
+    <section class="assessment-work" aria-labelledby="activity-heading" data-work hidden>
       <div class="progress-head">
-        <button class="button button-subtle icon-button" type="button" data-back aria-label="Back"><alap-icon name="arrow-left" /></button>
         <div class="progress-label">
-          <strong data-step></strong>
-          <progress aria-label="Check-in progress" max="10" data-progress></progress>
+          <strong data-progress-label></strong>
+          <progress aria-label="Activity progress" data-progress></progress>
         </div>
         <button class="button button-subtle" type="button" data-pause>Pause</button>
       </div>
       <div class="task-prompt">
         <h2 id="activity-heading" class="activity-heading" tabindex="-1"></h2>
-        <p data-activity-instructions></p>
+        <p data-instructions></p>
       </div>
-      <div class="activity-body" data-activity></div>
-      <div class="task-actions" aria-label="Check-in actions">
-        <button class="button button-subtle" type="button" data-undo hidden>Undo</button>
-        <button class="button button-primary task-next" type="button" data-next>Next</button>
+      <div class="activity-body" data-card></div>
+      <div class="assessment-link-row">
+        <button class="button button-subtle" type="button" data-skip>Skip card</button>
+        <button class="button button-subtle" type="button" data-skip-area>Skip activity</button>
       </div>
-      <details class="activity-details why-note" data-why>
-        <summary>Why this activity?</summary>
-        <p data-activity-why></p>
-      </details>
     </section>
-    <section class="pause-screen" aria-labelledby="pause-heading" data-pause-screen hidden>
+    <section class="assessment-notice" aria-labelledby="pause-heading" data-pause-screen hidden>
       <h2 id="pause-heading" tabindex="-1">Take a break</h2>
-      <p data-pause-note></p>
-      <div class="choice-row">
+      <p data-pause-note>Keep this tab open or save your place in this browser.</p>
+      <div class="actions">
         <button class="button button-primary" type="button" data-resume>Keep going</button>
-        <button class="button button-secondary" type="button" data-save-now hidden>Save for later</button>
-        <a class="text-link" href="../" data-exit-pause hidden>Return home</a>
+        <button class="button button-secondary" type="button" data-save>Save my place</button>
+        <a class="text-link" href="../" data-leave hidden>Return home</a>
       </div>
     </section>
-    <p class="check-in-status" role="status" aria-atomic="true" data-check-in-status></p>
+    <section aria-labelledby="finish-heading" data-finished hidden>
+      <h2 id="finish-heading" tabindex="-1">Your profile is ready.</h2>
+      <p class="intro" data-finish-note></p>
+      <div class="actions">
+        <a class="button button-primary" data-result-link>Open my profile <alap-icon name="arrow-right" /></a>
+        <button class="button button-secondary" type="button" data-keep-return hidden>Save a return visit</button>
+      </div>
+      <p class="small muted" role="status" data-finish-status></p>
+    </section>
+    <p class="visually-hidden" role="status" aria-atomic="true" data-status></p>
   </main>
   <!-- shell:footer -->
-  <script type="module" src="/src/assess/page.ts"></script>
+  <script type="module" src="/src/assessment/page.ts"></script>
 </body>
 </html>

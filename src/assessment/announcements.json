@@ -1,0 +1,18 @@
+[
+  { "script": "Today's workshop starts at ten. Meet in the main hall. Please bring a notebook.", "time": "10 o’clock", "place": "Main hall", "item": "Notebook" },
+  { "script": "Today's workshop starts at eleven. Meet in the side hall. Please bring a pencil.", "time": "11 o’clock", "place": "Side hall", "item": "Pencil" },
+  { "script": "The handover begins at two. Meet by the front desk. Please bring the blue folder.", "time": "2 o’clock", "place": "Front desk", "item": "Blue folder" },
+  { "script": "The handover begins at three. Meet by the back desk. Please bring the green folder.", "time": "3 o’clock", "place": "Back desk", "item": "Green folder" },
+  { "script": "The repair session starts at four. Go to room six. Take a small brush with you.", "time": "4 o’clock", "place": "Room 6", "item": "Small brush" },
+  { "script": "The repair session starts at five. Go to room eight. Take a clean cloth with you.", "time": "5 o’clock", "place": "Room 8", "item": "Clean cloth" },
+  { "script": "The next briefing is at nine. Wait at the east gate. Bring the paper ticket.", "time": "9 o’clock", "place": "East gate", "item": "Paper ticket" },
+  { "script": "The next briefing is at eight. Wait at the west gate. Bring the printed map.", "time": "8 o’clock", "place": "West gate", "item": "Printed map" },
+  { "script": "The evening class begins at six. Go to the upstairs room. Please bring a ruler.", "time": "6 o’clock", "place": "Upstairs room", "item": "Ruler" },
+  { "script": "The evening class begins at seven. Go to the downstairs room. Please bring a marker.", "time": "7 o’clock", "place": "Downstairs room", "item": "Marker" },
+  { "script": "The equipment check starts at one. Meet by the storage door. Bring the spare cable.", "time": "1 o’clock", "place": "Storage door", "item": "Spare cable" },
+  { "script": "The equipment check starts at twelve. Meet by the loading door. Bring the spare battery.", "time": "12 o’clock", "place": "Loading door", "item": "Spare battery" },
+  { "script": "The group meets at half past two. Use the north entrance. Take a blank card.", "time": "Half past 2", "place": "North entrance", "item": "Blank card" },
+  { "script": "The group meets at half past three. Use the south entrance. Take a blank label.", "time": "Half past 3", "place": "South entrance", "item": "Blank label" },
+  { "script": "The practice round starts at half past four. Meet in room two. Please bring a clipboard.", "time": "Half past 4", "place": "Room 2", "item": "Clipboard" },
+  { "script": "The practice round starts at half past five. Meet in room nine. Please bring a notepad.", "time": "Half past 5", "place": "Room 9", "item": "Notepad" }
+]

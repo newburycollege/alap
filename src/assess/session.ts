@@ -56,25 +56,6 @@ export function readDraft(): Session | null {
   }
 }
 
-export function saveDraft(session: Session): boolean {
-  if (!session.allowStorage) return false
-  try {
-    localStorage.setItem(draftKey, JSON.stringify(session))
-    return true
-  } catch {
-    return false
-  }
-}
-
-export function removeDraft(id?: string): boolean {
-  try {
-    if (id === undefined || readDraft()?.id === id) localStorage.removeItem(draftKey)
-    return true
-  } catch {
-    return false
-  }
-}
-
 export function checkIn(session: Session, pack: DomainPack, buckets: CueBuckets): CheckIn {
   const picks: Partial<Record<TaskId, string[]>> = {}
   for (const id of taskIds) {

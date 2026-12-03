@@ -36,7 +36,7 @@ for (const route of ['', 'assess/', 'profile/', 'tutor/']) {
   assert.match(response.headers.get('content-type') ?? '', /^text\/html/)
   const html = await response.text()
   assert.doesNotMatch(html, /<!-- shell:|<alap-icon|\/src\/assess\/page\.ts/)
-  if (route === 'assess/') assert.match(html, /What are you learning\?/)
+  if (route === 'assess/') assert.match(html, /Let’s try a few ways to learn/)
   const css = html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
   const script = html.match(/<script\b[^>]*src="([^"]+)"/)?.[1]
   assert.ok(css && script, `${route || '/'} must link to the compiled JS and CSS`)
@@ -47,10 +47,10 @@ for (const route of ['', 'assess/', 'profile/', 'tutor/']) {
   console.log(`Verified ${new URL(route, base).href} and its compiled assets`)
 }
 
-for (const pack of ['core-adult', 'sla-core']) {
-  const speed = await get(`audio/${pack}-m06-speed.mp3`)
-  assert.match(speed.headers.get('content-type') ?? '', /^audio\//)
-  assert.ok((await speed.arrayBuffer()).byteLength > 0)
+for (const file of ['compare-1-clear.mp3', 'compare-1-voices.mp3', 'compare-16-clear.mp3']) {
+  const audio = await get(`audio/${file}`)
+  assert.match(audio.headers.get('content-type') ?? '', /^audio\//)
+  assert.ok((await audio.arrayBuffer()).byteLength > 0)
 }
 
 const illustration = await get('images/find-your-fit.webp')

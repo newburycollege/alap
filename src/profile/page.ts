@@ -1,225 +1,256 @@
-import { decodeProfile, decodeProfileLink, encodeProfile } from './codec.ts'
-import { cueIds, domains, emptyBuckets, mapDomains, packIds, type DomainId, type DomainScore, type PortableProfile } from './model.ts'
+import { comparisonIds, comparisons, firstComparisons, pairCount, retentionSources, type ComparisonId, type Measure } from '../assessment/design.ts'
+import { direction, maxActions, type EvidenceProfile, type Finding } from '../assessment/evidence.ts'
+import { domains, type PortableProfile } from './model.ts'
+import { encodeProfile } from './codec.ts'
+import { decodeResultsLink, encodeEvidenceProfile } from './evidence-codec.ts'
+import { exampleProfile } from './example.ts'
 import '../styles/profile.css'
 
-const tools = document.querySelector<HTMLElement>('[data-profile-tools]')!
-const status = document.querySelector<HTMLElement>('[data-profile-status]')!
-const linkForm = document.querySelector<HTMLFormElement>('[data-link-form]')!
-const linkInput = linkForm.querySelector<HTMLInputElement>('#profile-link')!
-const manualForm = document.querySelector<HTMLFormElement>('[data-manual-form]')!
-const manualScores = manualForm.querySelector<HTMLElement>('[data-manual-scores]')!
-const intro = document.querySelector<HTMLElement>('[data-profile-intro]')!
-const result = document.querySelector<HTMLElement>('[data-profile-result]')!
-const heading = result.querySelector<HTMLElement>('#profile-result-heading')!
-const profileContext = result.querySelector<HTMLElement>('[data-profile-context]')!
-const personaPanel = result.querySelector<HTMLDetailsElement>('[data-profile-persona-details]')!
-const sharePanel = result.querySelector<HTMLDetailsElement>('[data-share-panel]')!
-const persona = result.querySelector<HTMLElement>('[data-profile-persona]')!
-const domainList = result.querySelector<HTMLElement>('[data-profile-domains]')!
-const guide = document.querySelector<HTMLElement>('[data-profile-guide]')!
-const strategySection = result.querySelector<HTMLElement>('[data-profile-strategies]')!
-const strategyList = strategySection.querySelector<HTMLElement>('[data-profile-strategy-list]')!
-const moreStrategies = result.querySelector<HTMLDetailsElement>('[data-more-strategies]')!
-const moreStrategyList = moreStrategies.querySelector<HTMLElement>('[data-more-strategy-list]')!
-const observations = result.querySelector<HTMLDetailsElement>('[data-profile-observations]')!
-const observationList = observations.querySelector<HTMLElement>('[data-profile-cues]')!
-const shareLink = result.querySelector<HTMLInputElement>('[data-share-link]')!
-const showQr = result.querySelector<HTMLButtonElement>('[data-show-qr]')!
-const hideFragment = result.querySelector<HTMLButtonElement>('[data-hide-fragment]')!
-const qrPanel = result.querySelector<HTMLElement>('[data-profile-qr]')!
-const qrStatus = result.querySelector<HTMLElement>('[data-qr-status]')!
-let displayRequest = 0
+const find = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+const tools = find('[data-profile-tools]')
+const intro = find('[data-profile-intro]')
+const view = find('[data-profile-result]')
+const heading = find('#profile-result-heading')
+const caption = find('[data-profile-caption]')
+const content = find('[data-profile-findings]')
+const tips = find('[data-profile-tips]')
+const tipsList = find('[data-tips-list]')
+const more = find<HTMLDetailsElement>('[data-more-tips]')
+const moreList = find('[data-more-list]')
+const sharePanel = find<HTMLDetailsElement>('[data-share-panel]')
+const shareLink = find<HTMLInputElement>('[data-share-link]')
+const showQr = find<HTMLButtonElement>('[data-show-qr]')
+const hideFragment = find<HTMLButtonElement>('[data-hide-fragment]')
+const qrPanel = find('[data-profile-qr]')
+const qrStatus = find('[data-qr-status]')
+const status = find('[data-profile-status]')
+const linkForm = find<HTMLFormElement>('[data-link-form]')
+const linkInput = find<HTMLInputElement>('#profile-link')
+let request = 0
 
-for (const [id, { name, lower, upper }] of Object.entries(domains)) {
-  const field = document.createElement('div')
-  field.className = 'field'
-  const label = document.createElement('label')
-  label.htmlFor = `manual-${id}`
-  label.textContent = name
-  const poles = document.createElement('p')
-  poles.id = `manual-poles-${id}`
-  poles.className = 'small muted'
-  poles.textContent = `0: ${lower}. 100: ${upper}.`
-  const input = document.createElement('input')
-  input.type = 'number'
-  input.inputMode = 'numeric'
-  input.id = label.htmlFor
-  input.name = id
-  input.required = true
-  input.min = '0'
-  input.max = '100'
-  input.step = '1'
-  input.setAttribute('aria-describedby', poles.id)
-  field.append(label, poles, input)
-  manualScores.append(field)
-}
-
-tools.hidden = false
-
-function resetDisplay() {
-  displayRequest++
-  result.hidden = true
-  intro.hidden = false
-  guide.hidden = false
-  qrPanel.hidden = true
-  qrPanel.replaceChildren()
-  qrStatus.textContent = ''
-  showQr.disabled = false
-  observations.open = false
-  personaPanel.open = false
-  sharePanel.open = false
-  moreStrategies.open = false
-}
-
-function showInvalidLink() {
-  status.textContent = 'That link didn’t open. Try pasting it again or scan the QR code.'
-}
-
-function listItem(text: string): HTMLLIElement {
-  const item = document.createElement('li')
-  item.textContent = text
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
+  const item = document.createElement(tag)
+  if (text) item.textContent = text
+  if (className) item.className = className
   return item
 }
 
-function domainBar({ id, score, calibrated }: DomainScore & { id: DomainId }) {
-  const row = document.createElement('li')
-  row.dataset.domainTone = id
-  const disclosure = document.createElement('details')
-  disclosure.className = 'profile-bar'
-  const summary = document.createElement('summary')
-  const title = document.createElement('span')
-  title.className = 'profile-bar-title'
-  title.textContent = domains[id].name
-  const value = document.createElement('span')
-  value.className = 'profile-bar-score'
-  value.textContent = `${score} of 100${calibrated ? ' (entered by you)' : ''}`
-  const chevron = document.createElement('span')
-  chevron.className = 'profile-bar-chevron'
-  chevron.setAttribute('aria-hidden', 'true')
+const measures: Record<Measure, { title: string; fewer: string }> = {
+  references: { title: 'Times the reference was opened again', fewer: 'fewer returns to the reference' },
+  replays: { title: 'Replays', fewer: 'fewer replays' },
+  changes: { title: 'Answers changed before moving on', fewer: 'fewer changes to answers' },
+}
 
-  const plot = document.createElement('span')
-  plot.className = 'profile-bar-plot'
+function statement(id: ComparisonId, finding: Finding) {
+  const comparison = comparisons[id]
+  const result = direction(finding.kind)
+  if (result) {
+    const support = comparison.conditions[result.condition]
+    if (result.measure === 'outcome') return `${support} · More details picked out`
+    const difference = result.measure === 'time' ? 'less time' : measures[comparison.measure].fewer
+    return `${support} · Same outcome with ${difference}`
+  }
+  if (finding.kind === 'untried') return 'No matched rounds'
+  if (finding.kind === 'partial') return `${finding.pairs} of ${pairCount} matched pairs`
+  if (finding.kind === 'low') return 'Both sets of cards were hard to complete'
+  if (finding.kind === 'similar') {
+    const total = finding.pairs * comparison.items
+    return Math.min(...finding.correct) >= Math.ceil(total * .85)
+      ? 'Completed most of the task in both conditions' : 'Similar results across the pairs'
+  }
+  return 'Small or mixed differences across pairs'
+}
+
+function evidenceRow(label: string, correct: number, total: number, actions: number) {
+  const row = element('div', undefined, 'evidence-row')
+  const name = element('dt', label)
+  const values = element('dd')
+  values.append(element('span', `${correct} of ${total} picked out`), element('span', `${actions} recorded`, 'small muted'))
+  const plot = element('span', undefined, 'evidence-plot')
   plot.setAttribute('aria-hidden', 'true')
-  plot.style.setProperty('--score', `${score}%`)
-  const poles = document.createElement('span')
-  poles.className = 'profile-bar-poles'
-  const low = document.createElement('span')
-  low.textContent = domains[id].lower
-  const high = document.createElement('span')
-  high.textContent = domains[id].upper
-  poles.append(low, high)
-  const position = document.createElement('span')
-  position.className = 'visually-hidden'
-  position.textContent = `Position ${score} of 100`
-  summary.append(title, position, chevron, plot, poles)
-
-  const description = document.createElement('p')
-  description.className = 'profile-bar-description'
-  description.textContent = guide.querySelector(`[data-domain-description="${id}"]`)?.textContent ?? ''
-  const expanded = document.createElement('div')
-  expanded.className = 'profile-bar-extra'
-  expanded.append(description, value)
-  disclosure.append(summary, expanded)
-  row.append(disclosure)
+  plot.style.setProperty('--fill', `${correct / total * 100}%`)
+  row.append(name, plot, values)
   return row
 }
 
-async function showProfile(profile: PortableProfile, focus: boolean) {
-  resetDisplay()
+function findingCard(id: ComparisonId, finding: Finding, comparisonNote?: string) {
+  const comparison = comparisons[id]
+  const item = element('details', undefined, 'profile-bar finding-card')
+  item.dataset.domainTone = comparison.tone
+  item.dataset.finding = id
+  const summary = element('summary')
+  const text = element('span', undefined, 'finding-title')
+  const name = element('strong', comparison.name)
+  text.append(name, element('span', statement(id, finding), 'small muted'))
+  const chevron = element('span', undefined, 'profile-bar-chevron')
+  chevron.setAttribute('aria-hidden', 'true')
+  summary.append(text, chevron)
+  const evidence = element('div', undefined, 'profile-bar-extra')
+  evidence.append(element('p', comparison.description))
+  if (finding.pairs) {
+    const title = element('p', `${finding.pairs} of ${pairCount} matched pairs`, 'small muted')
+    const rows = element('dl', undefined, 'evidence-rows')
+    const total = finding.pairs * comparison.items
+    comparison.conditions.forEach((label, index) => rows.append(evidenceRow(label, finding.correct[index], total, finding.actions[index])))
+    const measure = measures[comparison.measure]
+    evidence.append(title, rows, element('p', `Recorded actions are ${measure.title.toLowerCase()}, up to ${maxActions} per card.`, 'small muted'))
+  } else {
+    evidence.append(element('p', 'We need a completed card in both conditions to compare a pair.', 'small muted'))
+  }
+  const result = direction(finding.kind)
+  if (comparisonNote) evidence.append(element('p', comparisonNote))
+  else if (result) evidence.append(element('p', comparison.next[result.condition]))
+  item.append(summary, evidence)
+  return item
+}
+
+function showTips(ideas: string[]) {
+  tips.hidden = ideas.length === 0
+  tipsList.replaceChildren(...ideas.slice(0, 2).map(idea => element('li', idea)))
+  more.hidden = ideas.length <= 2
+  more.open = false
+  moreList.replaceChildren(...ideas.slice(2).map(idea => element('li', idea)))
+}
+
+function renderEvidence(profile: EvidenceProfile) {
+  heading.textContent = 'Your learning profile'
+  caption.textContent = profile.example ? 'Example profile' : profile.returned ? 'Activities and return visit' : 'Your first visit'
+  find('#comparisons-heading').textContent = 'Your activity findings'
+  find('[data-profile-explanation]').hidden = false
+  const byId = (id: ComparisonId) => profile.findings[comparisonIds.indexOf(id)]
+  const delayed = (id: ComparisonId) => id === 'rules' ? 'rule-recall' : id === 'words' ? 'word-recall' : null
+  const toTry = comparisonIds.flatMap(id => {
+    const result = direction(byId(id).kind)
+    if (!result) return []
+    const recall = delayed(id)
+    if (recall && direction(byId(recall).kind)) return []
+    return [comparisons[id].next[result.condition]]
+  })
+  showTips([...new Set(toTry)])
+  const cards = element('div', undefined, 'profile-bars')
+  for (const id of firstComparisons) {
+    const later = delayed(id)
+    const immediate = direction(byId(id).kind)
+    const recalled = later ? direction(byId(later).kind) : null
+    const note = immediate && recalled && immediate.condition !== recalled.condition
+      ? 'A different method helped in the return visit. Check what held up later below.' : undefined
+    cards.append(findingCard(id, byId(id), note))
+  }
+  const later = element('div', undefined, 'profile-followup')
+  later.append(element('h3', 'What stuck later?'))
+  if (profile.returned) {
+    const recall = element('div', undefined, 'profile-bars')
+    for (const id of Object.keys(retentionSources) as (keyof typeof retentionSources)[]) recall.append(findingCard(id, byId(id)))
+    later.append(recall)
+  } else if (profile.example) {
+    later.append(element('p', 'A saved return visit checks what you remember after a day.', 'muted'))
+  } else {
+    const link = element('a', 'Find my saved return visit', 'text-link')
+    link.href = '../assess/'
+    later.append(element('p', 'If you saved a return visit, open it in this browser after a day.'), link)
+  }
+  content.replaceChildren(cards, later)
+}
+
+async function renderLegacy(profile: PortableProfile, current: number) {
+  const { describeProfile } = await import('./score.ts')
+  if (current !== request) return false
+  heading.textContent = 'Earlier ALAP profile'
+  caption.textContent = 'Results from a previous version'
+  find('#comparisons-heading').textContent = 'Earlier results'
+  find('[data-profile-explanation]').hidden = true
+  const described = describeProfile(profile)
+  showTips([...described.conflicts, ...described.strategies].map(item => item.personal))
+  const list = element('div', undefined, 'profile-bars')
+  for (const entry of described.equaliser) {
+    const card = element('details', undefined, 'profile-bar finding-card')
+    card.dataset.domainTone = entry.id
+    const summary = element('summary')
+    const marker = element('span', undefined, 'profile-bar-chevron')
+    marker.setAttribute('aria-hidden', 'true')
+    const plot = element('span', undefined, 'profile-bar-plot')
+    plot.setAttribute('aria-hidden', 'true')
+    plot.style.setProperty('--score', `${entry.score}%`)
+    summary.append(element('strong', domains[entry.id].name), marker, plot)
+    const extra = element('div', undefined, 'profile-bar-extra')
+    extra.append(element('p', `${domains[entry.id].lower} / ${domains[entry.id].upper}`),
+      element('p', `${entry.score} of 100${entry.calibrated ? ' (entered by you)' : ''}`, 'small muted'))
+    card.append(summary, extra)
+    list.append(card)
+  }
+  content.replaceChildren(list)
+  return true
+}
+
+function beginDisplay(show: boolean) {
+  const current = ++request
+  qrPanel.hidden = true
+  qrPanel.replaceChildren()
+  qrStatus.textContent = ''
   status.textContent = ''
-  const request = displayRequest
+  showQr.disabled = false
+  sharePanel.open = false
+  if (!show) {
+    view.hidden = true
+    intro.hidden = false
+    tools.hidden = false
+  }
+  return current
+}
+
+async function showProfile(decoded: NonNullable<ReturnType<typeof decodeResultsLink>>, focus: boolean) {
+  const current = beginDisplay(true)
   try {
-    const [{ describeProfile }, { cues }] = await Promise.all([
-      import('./score.ts'), import('../data/scoring-model.ts'),
-    ])
-    if (request !== displayRequest) return
-    const layers = describeProfile(profile)
+    if (decoded.format === 'evidence') renderEvidence(decoded.profile)
+    else if (!await renderLegacy(decoded.profile, current)) return
     const link = new URL(location.pathname, location.origin)
-    link.hash = encodeProfile(profile)
+    link.hash = decoded.format === 'evidence' ? encodeEvidenceProfile(decoded.profile) : encodeProfile(decoded.profile)
     shareLink.value = link.href
-    hideFragment.hidden = location.hash !== link.hash
-
-    profileContext.textContent = profile.packId === 'sla-core' ? 'Spanish practice' : 'Everyday learning'
-    const summary = layers.persona
-    personaPanel.hidden = !summary
-    persona.textContent = summary
-      ? `${summary.primary.title}${summary.secondary ? ` with a bit of ${summary.secondary.title}` : ''}.`
-      : ''
-    domainList.replaceChildren(...layers.equaliser.map(domainBar))
-
-    const ideas = [...layers.conflicts, ...layers.strategies].map(({ id, title, personal }) => {
-      const idea = document.createElement('li')
-      const name = document.createElement('strong')
-      name.textContent = id === 'predictable-variety' ? 'Keep the plan, mix up the tasks' : title
-      const detail = document.createElement('p')
-      detail.textContent = personal
-      idea.append(name, detail)
-      return idea
-    })
-    strategyList.replaceChildren(...ideas.slice(0, 2))
-    moreStrategyList.replaceChildren(...ideas.slice(2))
-    strategySection.hidden = !ideas.length
-    moreStrategies.hidden = ideas.length <= 2
-    observationList.replaceChildren(...cueIds.flatMap((id, index) => profile.buckets[index] ? [listItem(cues[id].label)] : []))
-    observations.hidden = observationList.childElementCount === 0
-    result.hidden = false
+    hideFragment.hidden = !location.hash.startsWith('#p=')
+    view.hidden = false
     intro.hidden = true
-    guide.hidden = true
+    tools.hidden = true
     if (focus) heading.focus()
   } catch {
-    if (request === displayRequest) status.textContent = 'These results didn’t load. Try opening the link again.'
+    if (current === request) showInvalid('This profile didn’t load. Try opening the link again.')
   }
 }
 
-function displayFragment() {
+function showInvalid(message = 'That link didn’t open. Try pasting it again.') {
+  beginDisplay(false)
+  status.textContent = message
+}
+
+function route() {
   if (location.hash === '#main-content') return
-  if (!location.hash.startsWith('#p=')) {
-    resetDisplay()
-    status.textContent = ''
+  if (location.hash === '#example') {
+    void showProfile({ format: 'evidence', profile: exampleProfile() }, true)
     return
   }
-  const decoded = decodeProfile(location.hash)
-  if (decoded.ok) {
-    void showProfile(decoded.profile, false)
-  } else {
-    resetDisplay()
-    showInvalidLink()
+  if (!location.hash.startsWith('#p=')) {
+    beginDisplay(false)
+    return
   }
-}
-
-function openProfile(profile: PortableProfile) {
-  const fragment = encodeProfile(profile)
-  history.replaceState(history.state, '', location.pathname + fragment)
-  void showProfile(profile, true)
+  const decoded = decodeResultsLink(location.hash)
+  if (decoded) void showProfile(decoded, false)
+  else showInvalid()
 }
 
 linkForm.addEventListener('submit', event => {
   event.preventDefault()
-  const decoded = decodeProfileLink(linkInput.value)
-  if (!decoded.ok) {
-    showInvalidLink()
-    return
-  }
+  const decoded = decodeResultsLink(linkInput.value)
+  if (!decoded) return showInvalid()
+  const hash = decoded.format === 'evidence' ? encodeEvidenceProfile(decoded.profile) : encodeProfile(decoded.profile)
+  history.replaceState(history.state, '', location.pathname + hash)
   linkInput.value = ''
-  openProfile(decoded.profile)
+  void showProfile(decoded, true)
 })
 
-manualForm.addEventListener('submit', event => {
+find('[data-open-another]').addEventListener('click', event => {
   event.preventDefault()
-  const values = new FormData(manualForm)
-  const packId = packIds.find(id => id === values.get('pack'))
-  if (!packId) return
-
-  const domains = mapDomains(id => ({
-    score: Number(values.get(id)), confidence: 0, calibrated: true,
-  }))
-  const profile: PortableProfile = {
-    packId, domains, modifiers: [], buckets: emptyBuckets,
-    flags: { atMode: false, audioSkipped: false, telemetryOptIn: false, personaHidden: false },
-  }
-  manualForm.reset()
-  document.querySelector<HTMLDetailsElement>('[data-manual-entry]')!.open = false
-  openProfile(profile)
+  history.replaceState(history.state, '', location.pathname)
+  beginDisplay(false)
+  linkInput.focus()
 })
 
 hideFragment.addEventListener('click', () => {
@@ -229,23 +260,22 @@ hideFragment.addEventListener('click', () => {
 })
 
 showQr.addEventListener('click', async () => {
-  const request = displayRequest
+  const current = request
   showQr.disabled = true
   qrStatus.textContent = ''
   try {
     const { createQrGraphic, renderQrSvg } = await import('./qr.ts')
-    if (request !== displayRequest) return
-    const graphic = createQrGraphic(new URL(shareLink.value))
-    qrPanel.replaceChildren(renderQrSvg(graphic))
+    if (current !== request) return
+    qrPanel.replaceChildren(renderQrSvg(createQrGraphic(new URL(shareLink.value))))
     qrPanel.hidden = false
     qrStatus.textContent = 'QR code ready.'
   } catch {
-    if (request === displayRequest) {
+    if (current === request) {
       showQr.disabled = false
-      qrStatus.textContent = 'A QR code is unavailable for this address. You can still share the profile link.'
+      qrStatus.textContent = 'The QR code didn’t load. You can still share the profile link.'
     }
   }
 })
 
-window.addEventListener('hashchange', displayFragment)
-displayFragment()
+window.addEventListener('hashchange', route)
+route()

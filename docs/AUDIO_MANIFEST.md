@@ -1,4 +1,10 @@
-# ALAP audio manifest
+# Universal assessment recordings
+
+The 16 messages in `src/assessment/announcements.json` use one synthetic English voice. Each message has a clear local MP3. The first eight also have a version with three overlapping voices at fixed levels. The listening pace comparison uses the other eight clear recordings and changes playback speed with pitch preserved. The message and transcript use the same text. Audio starts on request and the text route remains available.
+
+To reproduce the current clips, run `node scripts/generate-assessment-audio.mjs` with eSpeak NG and FFmpeg installed. `ESPEAK_BIN` and `ESPEAK_DATA_ROOT` can point to a local copy of eSpeak NG.
+
+## Earlier milestone recordings
 
 These synthetic recordings support testing. They use eSpeak NG English (UK) or Peninsular Spanish voices, and FFmpeg for encoding and mixing. Run `node scripts/generate-placeholder-audio.mjs` with `espeak-ng`, `ffmpeg` and `ffprobe` on the path. `ESPEAK_BIN` and `ESPEAK_DATA_ROOT` can select a local installation. The generator uses the exact scripts below from the two pack manifests.
 

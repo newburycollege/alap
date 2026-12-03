@@ -103,18 +103,22 @@ export function decodeProfile(fragment: string): DecodeResult {
   }
 }
 
-export function decodeProfileLink(text: string): DecodeResult {
-  if (text.length > 2048) return { ok: false, reason: 'format' }
+export function profileFragment(text: string): string | null {
+  if (text.length > 2048) return null
   const input = text.trim()
-  if (input.startsWith('#')) return decodeProfile(input)
+  if (input.startsWith('#')) return input
   try {
     const url = new URL(input)
     if ((url.protocol === 'https:' || url.protocol === 'http:') &&
         !url.search && !url.username && !url.password) {
-      return decodeProfile(url.hash)
+      return url.hash
     }
   } catch {
     // A pasted value is untrusted text and is never used for navigation.
   }
-  return { ok: false, reason: 'format' }
+  return null
+}
+
+export function decodeProfileLink(text: string): DecodeResult {
+  return decodeProfile(profileFragment(text) ?? '')
 }

@@ -3,14 +3,16 @@ import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { decodeProfile } from '../src/profile/codec.ts'
+import { decodeEvidenceProfile } from '../src/profile/evidence-codec.ts'
+import { buildRounds } from '../src/assessment/rounds.ts'
+import { getCard } from '../src/assessment/stimuli.ts'
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader'
 
 const base = process.env.BASE_PATH ?? '/alap/'
 const routes = [
   ['', 'Find your way to learn.'],
-  ['assess/', 'What are you learning?'],
-  ['profile/', 'Your results'],
+  ['assess/', 'Let’s try a few ways to learn.'],
+  ['profile/', 'Your learning profile'],
   ['tutor/', 'For tutors'],
 ]
 let browser
@@ -90,11 +92,11 @@ test('learner and tutor links use the configured base and the skip link moves fo
     assert.equal(await page.locator(':focus').textContent(), 'Skip to content')
     await page.keyboard.press('Enter')
     assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content')
-    await page.getByRole('link', { name: 'Start check-in' }).click()
+    await page.getByRole('link', { name: 'Start activities' }).click()
     assert.equal(page.url(), new URL('assess/', baseUrl).href)
-    assert.equal(await page.getByRole('link', { name: 'Check-in' }).getAttribute('aria-current'), 'page')
-    await page.getByRole('link', { name: 'Example results', exact: true }).click()
-    assert.ok(page.url().startsWith(new URL('profile/#p=', baseUrl).href))
+    assert.equal(await page.getByRole('link', { name: 'Activities' }).getAttribute('aria-current'), 'page')
+    await page.getByRole('link', { name: 'Example profile', exact: true }).click()
+    assert.equal(page.url(), new URL('profile/#example', baseUrl).href)
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'For tutors' }).click()
     assert.equal(page.url(), new URL('tutor/', baseUrl).href)
   })
@@ -203,365 +205,216 @@ test('embedded views link to the same route and preserve its fragment', async ()
   })
 })
 
-test('malformed fragments recover locally and a manually entered profile reopens from its link', async () => {
+test('profiles open from example, portable and earlier links and recover from malformed input', async () => {
   await withPage({ viewport: { width: 320, height: 800 } }, async page => {
-    const external = []
-    await page.route('**/*', route => {
-      const url = new URL(route.request().url())
-      if (url.origin === baseUrl.origin) return route.continue()
-      external.push(url.href)
-      return route.abort()
-    })
     await openRoute(page, 'profile/#p=%3Cimg%20src=x%20onerror=alert(1)%3E')
     await page.getByText('That link didn’t open.', { exact: false }).waitFor()
     assert.equal(await page.locator('img[src="x"]').count(), 0)
-    await page.getByText('Enter scores yourself', { exact: true }).click()
-    await page.getByLabel('Learning context').selectOption('sla-core')
-    const inputs = page.getByRole('spinbutton')
-    assert.equal(await inputs.count(), 7)
-    for (let index = 0; index < 7; index++) await inputs.nth(index).fill(String(20 + index * 10))
-    await page.getByRole('button', { name: 'Make a results link', exact: true }).click()
-    const heading = page.getByRole('heading', { name: 'What helps you learn' })
-    await heading.waitFor()
-    assert.equal(await heading.evaluate(element => document.activeElement === element), true)
-    const bars = page.locator('.profile-bars > li')
-    assert.equal(await bars.count(), 7)
-    const markers = await bars.evaluateAll(rows => rows.map(row => {
-      const plot = row.querySelector('.profile-bar-plot')
-      return [getComputedStyle(plot, '::after').backgroundColor, plot.style.getPropertyValue('--score')]
-    }))
-    assert.equal(new Set(markers.map(([colour]) => colour)).size, 7)
-    assert.deepEqual(markers.map(([, score]) => score), ['20%', '30%', '40%', '50%', '60%', '70%', '80%'])
-    const summary = bars.first().locator('summary')
-    await summary.focus()
+    await page.getByRole('link', { name: 'See an example profile' }).click()
+    await page.getByText('Example profile', { exact: true }).waitFor()
+    const cards = page.locator('[data-finding]')
+    assert.equal(await cards.count(), 12)
+    const sample = cards.locator('summary').first()
+    await sample.focus()
     await page.keyboard.press('Enter')
-    assert.equal(await summary.locator('..').getAttribute('open'), '')
-    await page.getByText('Do you like to try it first or see the steps?', { exact: true }).filter({ visible: true }).waitFor()
-    await page.getByText('20 of 100 (entered by you)', { exact: true }).waitFor()
+    assert.ok(await cards.first().getAttribute('open') !== null)
+    await cards.first().getByText('System sans-serif', { exact: true }).waitFor()
     await page.keyboard.press('Space')
-    assert.equal(await summary.locator('..').getAttribute('open'), null)
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), true)
-    await page.getByText('Share these results', { exact: true }).click()
-    const link = await page.getByLabel('Results link', { exact: true }).inputValue()
-    assert.match(link, /#p=[A-Za-z0-9_-]{28}$/)
-    assert.equal(page.url(), link)
-    await page.getByLabel('Paste a results link').fill('#p=invalid')
-    await page.getByRole('button', { name: 'Open results', exact: true }).click()
-    await page.getByText('That link didn’t open.', { exact: false }).waitFor()
-    assert.equal(await heading.isVisible(), true)
-    assert.equal(page.url(), link)
-
-    await page.getByRole('button', { name: 'Hide link in address bar', exact: true }).click()
-    assert.equal(page.url(), new URL('profile/', baseUrl).href)
-    assert.equal(await heading.isVisible(), true)
-    await page.reload()
-    assert.equal(await heading.isVisible(), false)
-    await page.getByLabel('Paste a results link').fill(link)
-    await page.getByRole('button', { name: 'Open results', exact: true }).click()
-    await heading.waitFor()
-    await page.reload()
-    await heading.waitFor()
-    assert.equal(page.url(), link)
-    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
-    assert.deepEqual(external, [])
-  })
-})
-
-test('the actual SVG renders a Version 6 or smaller QR code that ZXing decodes', async () => {
-  await withPage({}, async page => {
-    await openRoute(page, 'profile/')
-    await page.getByText('Enter scores yourself', { exact: true }).click()
-    for (const input of await page.getByRole('spinbutton').all()) await input.fill('50')
-    await page.getByRole('button', { name: 'Make a results link', exact: true }).click()
-    await page.getByText('Share these results', { exact: true }).click()
-    const share = page.getByLabel('Results link', { exact: true })
-    await share.waitFor()
-    const link = await share.inputValue()
-    await page.getByRole('button', { name: 'Show QR code', exact: true }).click()
-
-    const picture = page.getByRole('img', { name: 'QR code for this profile link', exact: true })
-    await picture.waitFor()
-    const image = await picture.evaluate(async svg => {
-      const size = svg.viewBox.baseVal.width * 5
-      const copy = svg.cloneNode(true)
-      copy.setAttribute('width', String(size))
-      copy.setAttribute('height', String(size))
-      const blob = new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' })
-      const url = URL.createObjectURL(blob)
-      try {
-        const image = new Image()
-        image.src = url
-        await image.decode()
-        const canvas = document.createElement('canvas')
-        canvas.width = size
-        canvas.height = size
-        const context = canvas.getContext('2d')
-        context.drawImage(image, 0, 0)
-        const pixels = context.getImageData(0, 0, size, size).data
-        return { size, bytes: Array.from(pixels) }
-      } finally {
-        URL.revokeObjectURL(url)
-      }
-    })
-
-    const modules = image.size / 5
-    assert.ok(modules <= 41 + 8)
-    assert.deepEqual(image.bytes.slice(0, 4), [255, 255, 255, 255])
-    const wasm = await readFile(new URL(import.meta.resolve('zxing-wasm/reader/zxing_reader.wasm')))
-    prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(wasm).buffer } })
-    const decoded = await readBarcodes({
-      data: new Uint8ClampedArray(image.bytes),
-      width: image.size,
-      height: image.size,
-    }, { formats: ['QRCode'] })
-    assert.equal(decoded.length, 1)
-    assert.equal(decoded[0].text, link)
-  })
-})
-
-const nextPart = page => page.getByRole('button', { name: 'Next part', exact: true }).click()
-
-async function continueActivity(page) {
-  const screen = page.locator('[data-task-screen]')
-  const task = await screen.getAttribute('data-task')
-  for (let panel = 0; panel < 3; panel++) {
-    await page.getByRole('button', { name: /^Next(?: part)?$/, exact: true }).click()
-    if (await screen.getAttribute('data-task') !== task) return
-  }
-  assert.fail(`Did not finish ${task}`)
-}
-
-const assessmentStep = (page, number) => page.getByText(`${number} of 10`, { exact: true }).waitFor()
-
-async function completedCheckIn(page, packId) {
-  await page.getByRole('button', { name: 'See my results', exact: true }).click()
-  await page.waitForURL('**/profile/#p=*')
-  const decoded = decodeProfile(new URL(page.url()).hash)
-  assert.equal(decoded.ok, true)
-  assert.equal(decoded.profile.packId, packId)
-  await page.getByRole('heading', { name: 'What helps you learn' }).waitFor()
-  return decoded.profile
-}
-
-test('the general check-in supports keyboard choices, local draft resume and a complete visual route', async () => {
-  await withPage({ viewport: { width: 320, height: 800 } }, async page => {
-    const external = []
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    await page.route('**/*', request => {
-      const url = new URL(request.request().url())
-      if (url.origin === baseUrl.origin) return request.continue()
-      external.push(url.href)
-      return request.abort()
-    })
-    await openRoute(page, 'assess/')
-    const storage = page.getByLabel('Let me save a draft')
-    assert.equal(await storage.isVisible(), false, 'Optional setup stays out of the first view')
-    await page.getByText('Access and privacy options', { exact: true }).click()
-    assert.equal(await storage.isChecked(), false)
-    await storage.check()
-    await page.getByLabel('Leave timing out of my results', { exact: true }).check()
-    assert.equal(await page.getByLabel('Use hints from my actions').isDisabled(), true)
-    await page.getByRole('checkbox', { name: 'Reduce motion', exact: true }).check()
-    await page.getByRole('button', { name: 'Start', exact: true }).click()
-
-    await assessmentStep(page, 1)
-    const stepLabel = await page.getByText('1 of 10', { exact: true }).boundingBox()
-    assert.ok(stepLabel && stepLabel.y >= 0 && stepLabel.y < 800, 'Activity focus keeps the progress rail visible')
-    assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced')
-    assert.equal(await page.locator('#activity-heading').evaluate(heading => document.activeElement === heading), true)
-    await page.locator('#diff-value').focus()
-    await page.keyboard.press('Enter')
-    assert.equal(await page.locator('#diff-value').getAttribute('aria-pressed'), 'true')
-    await page.getByRole('button', { name: 'One bit at a time', exact: true }).click()
-    await continueActivity(page)
-
-    await assessmentStep(page, 2)
-    await page.getByText('Show a hint', { exact: true }).first().click()
-    await page.locator('#round-0-outline').focus()
-    await page.keyboard.press('ArrowRight')
-    assert.equal(await page.locator(':focus').getAttribute('id'), 'round-0-draft')
-    await page.keyboard.press('Enter')
-    assert.equal(await page.locator('#round-0-draft').getAttribute('aria-pressed'), 'true')
-    await continueActivity(page)
-
-    await assessmentStep(page, 3)
-    await page.locator('#word-copy').click()
-    assert.equal(await page.locator('.cloze-blank').textContent(), 'copy')
-    assert.equal(await page.locator('.cloze-sentence').count(), 1)
-    await nextPart(page)
-    await page.getByText('Choose from a list', { exact: true }).click()
-    await page.getByLabel('Word for blank 2').selectOption('review')
-    await nextPart(page)
-    await page.locator('#word-save').click()
-    await continueActivity(page)
-
-    await assessmentStep(page, 4)
-    await page.getByRole('button', { name: 'Get the basics', exact: true }).click()
-    await page.getByRole('button', { name: 'Slot 1: place selected activity' }).click()
-    await page.getByRole('button', { name: 'Mix it up', exact: true }).click()
-    await page.getByRole('button', { name: 'Slot 2: place selected activity' }).click()
-    await page.locator('#slot-1').locator('..').getByText('Move or remove', { exact: true }).click()
-    await page.getByRole('button', { name: 'Move slot 2 up', exact: true }).focus()
-    await page.keyboard.press('Enter')
-    await page.getByRole('button', { name: 'Slot 1: Mix it up' }).waitFor()
-    await page.getByRole('button', { name: 'Show me the plan first', exact: true }).click()
-    await page.getByRole('button', { name: 'Pause', exact: true }).click()
-    await page.getByText('Saved in this browser.', { exact: false }).waitFor()
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('alap.check-in.v1')))
-    assert.deepEqual(saved.buckets, {})
-    assert.deepEqual(saved.answers.M04.slots, ['sprint', 'overview', '', ''])
-    await page.reload()
-    await page.getByRole('button', { name: 'Resume saved check-in', exact: true }).click()
-    await assessmentStep(page, 4)
-    await page.getByRole('button', { name: 'Slot 1: Mix it up' }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Show me the plan first', exact: true }).getAttribute('aria-pressed'), 'true')
-    await continueActivity(page)
-
-    await assessmentStep(page, 5)
-    await page.getByRole('radio', { name: 'Favourite', exact: true }).click()
-    await page.locator('.match-lines path').first().waitFor({ state: 'attached' })
-    await page.getByRole('button', { name: 'Star, paired with Favourite' }).waitFor()
-    await continueActivity(page)
-
-    await assessmentStep(page, 6)
-    await page.getByRole('button', { name: 'Read instead', exact: true }).click()
-    await page.getByRole('button', { name: 'Bring a notebook', exact: true }).click()
-    assert.equal(await page.locator('audio').count(), 0)
-    await continueActivity(page)
-
-    await assessmentStep(page, 7)
-    await page.getByRole('button', { name: 'Warm', exact: true }).click()
-    await page.getByRole('button', { name: 'Extra room', exact: true }).click()
-    await page.getByRole('button', { name: 'Keep this look', exact: true }).click()
-    assert.equal(await page.locator('html').getAttribute('data-surface'), 'cream')
-    await continueActivity(page)
-
-    await assessmentStep(page, 8)
-    const passage = page.locator('.ambiguity-passage')
-    assert.match(await passage.textContent(), /\[hidden word\]/)
-    assert.doesNotMatch(await passage.textContent(), /booking/)
-    await page.getByRole('button', { name: 'Reveal words' }).click()
-    assert.match(await passage.textContent(), /booking/)
-    await page.getByText('Use the slider', { exact: true }).click()
-    const slider = page.getByRole('slider', { name: 'Words revealed' })
-    await slider.focus()
-    await page.keyboard.press('End')
-    assert.doesNotMatch(await passage.textContent(), /\[hidden word\]/)
-    assert.equal(await slider.getAttribute('aria-valuetext'), '100% of the context revealed')
-    await page.getByRole('button', { name: 'Tell people about a room change', exact: true }).click()
-    await continueActivity(page)
-
-    await assessmentStep(page, 9)
-    await page.getByRole('group', { name: 'Helps me most' }).getByRole('button', { name: /^Send me a hint/ }).click()
-    await nextPart(page)
-    await page.getByRole('group', { name: 'Makes it harder' }).getByRole('button', { name: /^Say it out loud/ }).click()
-    await continueActivity(page)
-
-    await assessmentStep(page, 10)
-    await page.getByRole('button', { name: 'projet notes', exact: true }).click()
-    await page.getByRole('button', { name: 'Undo', exact: true }).click()
-    assert.equal(await page.getByRole('button', { name: 'projet notes', exact: true }).getAttribute('aria-pressed'), 'false')
-    await page.getByRole('button', { name: 'Use a list', exact: true }).click()
-    const profile = await completedCheckIn(page, 'core-adult')
-    assert.equal(profile.flags.atMode, true)
-    assert.equal(profile.flags.audioSkipped, true)
-    assert.deepEqual(profile.buckets, Array(8).fill(0))
-    assert.ok(profile.modifiers.includes('TYPO-AIR'))
-    assert.ok(profile.modifiers.includes('SAFE-REHEARSE'))
-    await page.getByText('Keep the plan, mix up the tasks', { exact: false }).waitFor()
-    assert.equal(await page.evaluate(() => localStorage.getItem('alap.check-in.v1')), null)
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-    assert.deepEqual(external, [])
-    assert.deepEqual(errors, [])
-  })
-})
-
-test('the Spanish check-in plays real local audio with adjustable pitch-preserved speed', async () => {
-  await withPage({}, async page => {
-    const media = []
-    page.on('response', response => {
-      if (response.request().resourceType() === 'media' && response.ok()) media.push(new URL(response.url()).pathname)
-    })
-    await openRoute(page, 'assess/')
-    await page.getByLabel('Spanish practice', { exact: true }).check()
-    await page.getByText('Access and privacy options', { exact: true }).click()
-    await page.getByLabel('Use hints from my actions').check()
-    await page.getByRole('button', { name: 'Start', exact: true }).click()
-    await assessmentStep(page, 1)
-    assert.equal(await page.locator('#diff-tilde').getAttribute('aria-label'), 'Pair 1. Left, A diamond. Right, A star.')
-    await continueActivity(page)
-    await continueActivity(page)
-    await assessmentStep(page, 3)
-    await page.getByRole('button', { name: 'English meaning of horario' }).click()
-    await page.getByText('horario means timetable.', { exact: true }).waitFor()
-    await continueActivity(page)
-    await continueActivity(page)
-    await continueActivity(page)
-    await assessmentStep(page, 6)
-    assert.equal(media.length, 0, 'Opening audio controls cannot play or fetch recordings')
-    await page.getByText('Audio options', { exact: true }).click()
-    await page.getByRole('button', { name: '0.85×', exact: true }).click()
-    await page.getByLabel('Show captions', { exact: true }).first().check()
-    await page.getByRole('button', { name: 'Play clip', exact: true }).click()
-    await page.waitForFunction(() => {
-      const audio = document.querySelector('audio')
-      return audio && !audio.paused && audio.currentTime > 0 && Number.isFinite(audio.duration) &&
-        audio.playbackRate === .85 && audio.preservesPitch
-    })
-    await page.locator('.captions').first().waitFor()
-    await page.getByRole('button', { name: 'Pause clip', exact: true }).click()
-    await nextPart(page)
-    await page.getByRole('button', { name: 'Soft hiss', exact: true }).click()
-    await page.getByRole('button', { name: 'Play background clip', exact: true }).click()
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('audio')).some(audio =>
-      audio.currentSrc.endsWith('-pink.mp3') && audio.currentTime > 0))
-    await page.getByRole('button', { name: 'Café voices', exact: true }).click()
-    await page.getByRole('button', { name: 'Play background clip', exact: true }).click()
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('audio')).some(audio =>
-      audio.currentSrc.endsWith('-babble.mp3') && audio.currentTime > 0))
-    await continueActivity(page)
-    for (let step = 7; step < 10; step++) {
-      await assessmentStep(page, step)
-      await continueActivity(page)
+    assert.equal(await cards.first().getAttribute('open'), null)
+    for (const theme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: theme })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), true)
     }
-    await assessmentStep(page, 10)
-    await page.getByRole('button', { name: 'Read aloud to me', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('audio')?.currentTime > 0)
-    const profile = await completedCheckIn(page, 'sla-core')
-    assert.equal(profile.flags.audioSkipped, false)
-    assert.equal(profile.flags.telemetryOptIn, true)
-    assert.ok(profile.buckets[2] > 0)
-    assert.ok(profile.modifiers.includes('PACE-0.85'))
-    assert.ok(media.some(path => path.endsWith('sla-core-m10-read-aloud.mp3')))
-    assert.equal(await page.evaluate(() => localStorage.getItem('alap.check-in.v1')), null)
+    const tones = await cards.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).getPropertyValue('--domain-ink').trim()))
+    assert.equal(new Set(tones).size, 7)
+    await page.getByText('Share this profile', { exact: true }).click()
+    const link = await page.getByLabel('Profile link', { exact: true }).inputValue()
+    const profile = decodeEvidenceProfile(new URL(link).hash)
+    assert.ok(profile?.example)
+    assert.equal(profile.findings[6].correct[0], 16)
+    await page.getByRole('link', { name: 'Open another profile' }).click()
+    await page.getByLabel('Paste a profile link').fill(link)
+    await page.getByRole('button', { name: 'Open profile', exact: true }).click()
+    assert.equal(page.url(), link)
+    await page.getByText('Share this profile', { exact: true }).click()
+    await page.getByRole('button', { name: 'Hide link in address bar' }).click()
+    assert.equal(page.url(), new URL('profile/', baseUrl).href)
+    await page.getByText('Example profile', { exact: true }).waitFor()
+    await page.goto(new URL('profile/#p=EDhTPDlSVUpAVSU3Ik1OCfsAAH6T', baseUrl).href)
+    await page.getByRole('heading', { name: 'Earlier ALAP profile' }).waitFor()
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
   })
 })
 
-test('drag and keyboard timeline placement produce identical shareable results', async () => {
-  const results = []
-  for (const drag of [true, false]) {
-    await withPage({ viewport: { width: 1280, height: 1100 } }, async page => {
-      await openRoute(page, 'assess/')
-      await page.getByText('Access and privacy options', { exact: true }).click()
-      await page.getByLabel('Leave timing out of my results', { exact: true }).check()
-      await page.getByRole('button', { name: 'Start', exact: true }).click()
-      for (let step = 1; step <= 3; step++) await continueActivity(page)
-      await assessmentStep(page, 4)
-      const tile = page.getByRole('button', { name: 'Get the basics', exact: true })
-      const slot = page.getByRole('button', { name: 'Slot 1: place selected activity' })
-      if (drag) {
-        await tile.dragTo(slot)
-      } else {
-        await tile.focus()
-        await page.keyboard.press('Enter')
-        await slot.focus()
-        await page.keyboard.press('Enter')
-      }
-      await page.getByRole('button', { name: 'Slot 1: Get the basics' }).waitFor()
-      for (let step = 4; step < 10; step++) await continueActivity(page)
-      results.push(await completedCheckIn(page, 'core-adult'))
+test('the actual shared-profile SVG QR stays within version 6 and decodes to the full results link', async () => {
+  await withPage({}, async page => {
+    await openRoute(page, 'profile/#example')
+    await page.getByText('Share this profile', { exact: true }).click()
+    const link = await page.getByLabel('Profile link', { exact: true }).inputValue()
+    await page.getByRole('button', { name: 'Show QR code', exact: true }).click()
+    const picture = page.getByRole('img', { name: 'QR code for this profile link', exact: true })
+    const image = await picture.evaluate(async svg => {
+      const units = svg.viewBox.baseVal.width
+      const size = units * 6
+      const clone = svg.cloneNode(true)
+      clone.setAttribute('width', String(size))
+      clone.setAttribute('height', String(size))
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }))
+      const bitmap = new Image()
+      bitmap.src = url
+      await bitmap.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = size
+      const context = canvas.getContext('2d')
+      context.drawImage(bitmap, 0, 0)
+      URL.revokeObjectURL(url)
+      return { units, size, rgba: [...context.getImageData(0, 0, size, size).data] }
     })
+    assert.ok(image.units <= 49, 'Version 6 with its 4-module quiet zone fits in 49 modules')
+    const reader = await readFile(new URL(import.meta.resolve('zxing-wasm/reader/zxing_reader.wasm')))
+    prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(reader).buffer } })
+    const decoded = await readBarcodes({ data: new Uint8ClampedArray(image.rgba), width: image.size, height: image.size }, { formats: ['QRCode'] })
+    assert.deepEqual(decoded.map(barcode => barcode.text), [link])
+  })
+})
+
+const seed = 2272026
+const plan = buildRounds(seed, 'first')
+const firstDraftKey = 'alap.assessment.v2.draft'
+const returnDraftKey = 'alap.assessment.v2.return'
+
+async function startAssessment(page) {
+  await page.addInitScript(value => {
+    const random = Crypto.prototype.getRandomValues
+    Crypto.prototype.getRandomValues = function (array) {
+      if (array instanceof Uint32Array && array.length === 1) {
+        array[0] = value
+        return array
+      }
+      return random.call(this, array)
+    }
+  }, seed)
+  await openRoute(page, 'assess/')
+  assert.equal(await page.getByRole('radio').count(), 0, 'One entry for all learners')
+  await page.getByRole('button', { name: 'Start activities' }).click()
+  await page.locator('[data-work]').waitFor()
+}
+
+async function prepareCard(page, round, { realAudio = false, transcript = false } = {}) {
+  const card = getCard(round)
+  const area = page.locator('[data-card]')
+  assert.equal(await area.getAttribute('data-variant'), round.id)
+  if (card.audio && transcript) await area.getByRole('button', { name: 'Read instead' }).click()
+  else if (card.audio) {
+    await area.getByRole('button', { name: 'Play message' }).click()
+    const audio = page.locator('[data-round-audio]')
+    await page.waitForFunction(() => {
+      const player = document.querySelector('[data-round-audio]')
+      return player && player.currentTime > 0 && player.readyState >= 2
+    })
+    assert.equal(await audio.evaluate(player => player.playbackRate), card.audio.rate)
+    assert.equal(await audio.evaluate(player => player.preservesPitch), true)
+    if (!realAudio) await audio.evaluate(player => { player.currentTime = Math.max(0, player.duration - .12) })
   }
-  assert.deepEqual(results[0], results[1])
+  if (card.study && round.id === 'steps' && round.condition === 1) {
+    for (let index = 1; index < card.study.length; index++) await area.getByRole('button', { name: 'Next step', exact: true }).click()
+  }
+  if (card.audio || card.note || card.study) await area.getByRole('button', { name: 'Ready', exact: true }).click()
+  return card
+}
+
+async function completePicks(page, card, { start = 0, missed = false } = {}) {
+  for (let index = start; index < card.questions.length; index++) {
+    const question = card.questions[index]
+    const target = missed && index < 2 ? (question.correct + 1) % question.options.length : question.correct
+    await page.locator(`[data-choice="${target}"]`).click()
+  }
+  await page.getByRole('button', { name: 'Next card', exact: true }).click()
+}
+
+test('one universal journey produces paired results and supports a saved return visit', { timeout: 90_000 }, async () => {
+  await withPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }, async page => {
+    const failures = []
+    page.on('pageerror', error => failures.push(error.message))
+    page.on('response', response => { if (response.status() >= 400) failures.push(response.url()) })
+    await startAssessment(page)
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
+    const first = await prepareCard(page, plan[0])
+    const correct = page.locator(`[data-choice="${first.questions[0].correct}"]`)
+    await correct.focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Pause', exact: true }).click()
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
+    await page.getByRole('button', { name: 'Save my place' }).click()
+    await page.getByRole('link', { name: 'Return home', exact: true }).waitFor()
+    const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), firstDraftKey)
+    assert.equal(saved.seed, seed)
+    assert.equal(saved.progress.question, 1)
+    await openRoute(page, 'assess/')
+    await page.getByRole('button', { name: 'Resume activities' }).click()
+    await page.getByText('Pick 2 of 3', { exact: true }).waitFor()
+    await completePicks(page, first, { start: 1 })
+
+    for (const round of plan.slice(1)) {
+      const card = await prepareCard(page, round, { transcript: round.id === 'pace' && round.form === 2 })
+      if (round.id === 'background' && round.condition === 0) {
+        await page.getByRole('button', { name: 'Show note' }).click()
+        await page.getByRole('button', { name: 'Hide reference' }).click()
+      }
+      await completePicks(page, card, { missed: round.id === 'sound' && round.condition === 1 && round.pair !== 3 })
+    }
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), firstDraftKey), null)
+    await page.getByRole('button', { name: 'Save a return visit', exact: true }).click()
+    const followup = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), returnDraftKey)
+    assert.equal(followup.first.length, 80)
+    assert.ok(followup.first.every(result => result === null || result.seconds === null))
+    const href = await page.getByRole('link', { name: 'Open my profile' }).getAttribute('href')
+    const results = decodeEvidenceProfile(new URL(href).hash)
+    assert.equal(results.findings[1].kind, 'b-actions')
+    assert.equal(results.findings[2].kind, 'a-outcome')
+    assert.equal(results.findings[3].kind, 'partial', 'A transcript cannot contribute to a listening pair')
+    assert.equal(results.findings[6].correct[0], 16)
+    assert.equal(results.returned, false)
+    assert.deepEqual(failures, [])
+
+    await openRoute(page, 'assess/')
+    const returnButton = page.getByRole('button', { name: 'Continue return visit' })
+    assert.equal(await returnButton.isDisabled(), true)
+    await page.clock.setFixedTime(new Date(followup.readyAt + 120_000))
+    await page.reload()
+    await returnButton.click()
+    for (const round of buildRounds(seed, 'return')) {
+      const card = await prepareCard(page, round)
+      assert.equal(await page.getByRole('button', { name: 'Show reference' }).count(), 0)
+      await completePicks(page, card, { missed: round.id === 'rule-recall' && round.condition === 0 && round.pair !== 0 })
+    }
+    await page.getByRole('link', { name: 'Open my profile' }).click()
+    const updated = decodeEvidenceProfile(new URL(page.url()).hash)
+    assert.equal(updated.returned, true)
+    assert.equal(updated.findings[10].kind, 'b-outcome')
+    assert.equal(updated.findings[11].pairs, 4)
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), returnDraftKey), null)
+    await page.locator('[data-finding="rule-recall"]').getByText('More details picked out', { exact: false }).waitFor()
+    assert.deepEqual(failures, [])
+  })
+})
+
+test('access options preserve reading settings, listening is user-initiated, and skipped areas stay blank', { timeout: 30_000 }, async () => {
+  await withPage({ viewport: { width: 320, height: 740 }, forcedColors: 'active' }, async page => {
+    await startAssessment(page)
+    assert.equal(await page.locator('.reading-note').getAttribute('data-reader'), null)
+    const button = page.getByRole('button', { name: 'Skip activity', exact: true })
+    await button.click()
+    const audio = page.locator('[data-round-audio]')
+    assert.equal(await audio.evaluate(player => player.paused), true)
+    const sound = plan.find(round => round.id === 'sound')
+    const prepared = await prepareCard(page, sound, { realAudio: true })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), true)
+    await completePicks(page, prepared)
+    for (let index = 0; index < 6; index++) await button.click()
+    await page.getByRole('link', { name: 'Open my profile' }).click()
+    const results = decodeEvidenceProfile(new URL(page.url()).hash)
+    assert.ok(results.findings.every(finding => finding.kind === 'untried'))
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [])
+  })
 })

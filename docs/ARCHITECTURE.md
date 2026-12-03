@@ -1,5 +1,9 @@
 # ALAP architecture
 
+## Current assessment
+
+The universal assessment uses matched activities in `src/assessment/` and produces version 2 evidence profiles. The design and scoring rules are described in [ALAP assessment design](ASSESSMENT.md). The milestone sections below describe earlier versions, including the version 1 format still accepted by the profile reader.
+
 ## Decision
 
 Use Vite with vanilla TypeScript, semantic HTML and a small Fluent 2-inspired CSS token layer. Four physical HTML documents provide independent routes and meaningful content before JavaScript loads. Native controls cover basic input, disclosure and dialog behaviour. This keeps the browser runtime dependency-free at Milestone 1 and leaves the 150 KB gzip budget available for actual profiling features.

@@ -2,47 +2,44 @@
 <html lang="en-GB">
 <head>
   <!-- shell:head -->
-  <title>Your results | ALAP</title>
-  <meta name="description" content="Open or create a Learning Profile and explore the seven areas it covers.">
+  <title>Your learning profile | ALAP</title>
+  <meta name="description" content="See the conditions that helped you learn across your ALAP activities.">
 </head>
 <body class="results-page">
   <!-- shell:header -->
   <main id="main-content" class="page-width inner-page" tabindex="-1">
-    <a class="text-link back-link" href="../assess/"><alap-icon name="arrow-left" /> Back to check-in</a>
+    <a class="text-link back-link" href="../assess/"><alap-icon name="arrow-left" /> Back to activities</a>
     <div data-profile-intro>
-      <h1>Your results</h1>
-      <p class="intro">Open a shared link to see what helps someone learn.</p>
+      <h1>Your learning profile</h1>
+      <p class="intro">Open a saved or shared profile link.</p>
     </div>
-    <section class="profile-results" aria-labelledby="profile-result-heading" data-profile-result hidden>
+    <div class="profile-results" data-profile-result hidden>
       <div class="profile-result-header">
-        <h1 id="profile-result-heading" tabindex="-1">What helps you learn</h1>
-        <p class="small muted" data-profile-context></p>
+        <h1 id="profile-result-heading" tabindex="-1">Your learning profile</h1>
+        <p class="small muted" data-profile-caption></p>
       </div>
-      <div class="profile-tips" data-profile-strategies hidden>
-        <h2>Try this next</h2>
-        <ul data-profile-strategy-list></ul>
-        <details data-more-strategies hidden>
+      <div class="profile-tips" data-profile-tips hidden>
+        <h2>What to try next</h2>
+        <ul data-tips-list></ul>
+        <details data-more-tips hidden>
           <summary>More ideas</summary>
-          <ul data-more-strategy-list></ul>
+          <ul data-more-list></ul>
         </details>
       </div>
-      <div class="profile-reading">
-        <h2>Your preferences</h2>
-        <p class="muted">Open a bar to see what it means.</p>
-      </div>
-      <ul class="profile-bars" role="list" data-profile-domains></ul>
-      <details class="result-options" data-profile-persona-details hidden>
-        <summary>A name for your mix</summary>
-        <p data-profile-persona></p>
-      </details>
-      <details class="result-options" data-profile-observations hidden>
-        <summary>Hints from your actions</summary>
-        <ul data-profile-cues></ul>
+      <section class="profile-reading" aria-labelledby="comparisons-heading">
+        <h2 id="comparisons-heading">Your activity findings</h2>
+        <div data-profile-findings></div>
+      </section>
+      <details class="result-options" data-profile-explanation>
+        <summary>How to read your profile</summary>
+        <p>Each comparison uses four pairs of cards. A finding needs a clear difference in at least three pairs, with the fourth pointing the same way or showing no difference.</p>
+        <p>We look for more details picked out, or the same outcome with fewer actions or less time. The findings apply to the activities you tried. Try any useful change again in your own learning.</p>
       </details>
       <details class="result-options" data-share-panel>
-        <summary>Share these results</summary>
+        <summary>Share this profile</summary>
+        <p class="small muted">The link contains the results shown here. Share it with people you choose.</p>
         <div class="field">
-          <label for="share-address">Results link</label>
+          <label for="share-address">Profile link</label>
           <input id="share-address" type="text" readonly data-share-link>
         </div>
         <div class="actions">
@@ -52,49 +49,18 @@
         <div class="profile-qr" data-profile-qr hidden></div>
         <p role="status" data-qr-status></p>
       </details>
-    </section>
-    <section class="profile-tools" aria-label="Open results" data-profile-tools hidden>
+      <a class="text-link" href="./" data-open-another>Open another profile</a>
+    </div>
+    <section class="profile-tools" aria-label="Open a profile" data-profile-tools hidden>
       <p role="status" data-profile-status></p>
       <form class="profile-form" data-link-form>
         <div class="field">
-          <label for="profile-link">Paste a results link</label>
-          <input id="profile-link" name="link" type="text" required maxlength="2048" autocomplete="off" spellcheck="false">
+          <label for="profile-link">Paste a profile link</label>
+          <input id="profile-link" type="text" required maxlength="2048" autocomplete="off" spellcheck="false">
         </div>
-        <button type="submit" class="button button-primary">Open results</button>
+        <button type="submit" class="button button-primary">Open profile</button>
+        <a class="text-link" href="#example">See an example profile</a>
       </form>
-      <details data-manual-entry>
-        <summary>Enter scores yourself</summary>
-        <form class="profile-form" data-manual-form>
-          <div class="field">
-            <label for="profile-context">Learning context</label>
-            <select id="profile-context" name="pack">
-              <option value="core-adult">General adult learning</option>
-              <option value="sla-core">Spanish language learning</option>
-            </select>
-          </div>
-          <fieldset>
-            <legend>Domain scores</legend>
-            <p id="manual-help" class="muted">Enter a number from 0 to 100 for each area.</p>
-            <div class="manual-scores" data-manual-scores></div>
-          </fieldset>
-          <button type="submit" class="button button-primary">Make a results link</button>
-        </form>
-      </details>
-    </section>
-    <section aria-labelledby="areas-heading" data-profile-guide>
-      <h2 id="areas-heading" class="visually-hidden">What the bars show</h2>
-      <details class="result-options">
-        <summary>What the bars show</summary>
-      <dl class="domain-list">
-        <div><dt>Try it first or see the steps</dt><dd data-domain-description="D1">Do you like to try it first or see the steps?</dd></div>
-        <div><dt>One thing at a time or several at once</dt><dd data-domain-description="D2">How much new information feels manageable at once.</dd></div>
-        <div><dt>Reading and listening</dt><dd data-domain-description="D3">Which ways of reading and listening feel easy to follow.</dd></div>
-        <div><dt>Short bursts or a longer stretch</dt><dd data-domain-description="D4">How much time and variety help you stay with a task.</dd></div>
-        <div><dt>Where you learn</dt><dd data-domain-description="D5">Which sounds and spaces feel comfortable while you learn.</dd></div>
-        <div><dt>Speaking and getting help</dt><dd data-domain-description="D6">When you like to speak up and how you want someone to help.</dd></div>
-        <div><dt>Making a study plan</dt><dd data-domain-description="D7">How much planning and prompting helps you get going.</dd></div>
-      </dl>
-      </details>
     </section>
   </main>
   <!-- shell:footer -->

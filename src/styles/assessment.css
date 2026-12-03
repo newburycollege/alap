@@ -1,0 +1,173 @@
+.assessment-main { max-inline-size: 44rem; }
+.assessment-main > section { margin-block-start: 0; }
+.check-in-page[data-assessment="active"] .site-footer { display: none; }
+.assessment-options { display: grid; gap: .5rem; margin-block-start: 1.5rem; }
+.assessment-options .actions { margin-block: 0; }
+.assessment-options .intro { margin-block-end: 1rem; }
+.assessment-notice {
+  display: grid;
+  gap: .625rem;
+  margin-block-start: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 1.25rem;
+  background: var(--colorBrandBackgroundSubtle);
+}
+.assessment-notice h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
+.assessment-notice .actions { margin-block: 0; }
+.activity-details { border-block-start: 1px solid var(--colorNeutralStroke1); }
+.activity-details summary {
+  min-block-size: var(--controlSize);
+  padding-block: .65rem;
+  color: var(--colorBrandForeground1);
+  font-weight: 650;
+}
+.activity-details p { margin-block-end: .75rem; }
+.progress-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  align-items: center;
+  margin-block-end: clamp(.625rem, 2vw, 1.25rem);
+}
+.progress-label { display: grid; gap: .25rem; color: var(--colorBrandForeground1); font-size: .875rem; }
+.progress-label progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: .5rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--colorTrack);
+  color: var(--domain-ink);
+  accent-color: var(--domain-ink);
+}
+progress::-webkit-progress-bar { background: var(--colorTrack); }
+progress::-webkit-progress-value { background: var(--domain-ink); border-radius: 1rem; }
+progress::-moz-progress-bar { background: var(--domain-ink); border-radius: 1rem; }
+.assessment-work { max-inline-size: 42rem; }
+.task-prompt { margin-block-end: 1rem; }
+.task-prompt h2 { font-size: clamp(2rem, 1.45rem + 3vw, 3.25rem); letter-spacing: -.045em; }
+.task-prompt p { margin-block-start: .375rem; color: var(--colorNeutralForeground2); }
+.activity-body { display: grid; gap: .75rem; align-items: start; }
+.activity-body > .button-subtle { justify-self: start; }
+.assessment-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; }
+.assessment-work > .assessment-link-row { justify-content: space-between; margin-block-start: .75rem; }
+.assessment-link-row .button-subtle { color: var(--colorNeutralForeground2); }
+
+.puzzle-study, .puzzle-question, .puzzle-sound {
+  display: grid;
+  gap: .875rem;
+  padding: clamp(.75rem, 2.8vw, 1.375rem);
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 1.35rem;
+  background: var(--colorNeutralBackground1);
+}
+.puzzle-study { background: var(--domain-wash, var(--colorBrandBackgroundSubtle)); }
+.puzzle-study:has(.reading-note) { padding: 0; border: 0; background: transparent; }
+.reading-note {
+  display: block;
+  max-inline-size: none;
+  padding: clamp(1.125rem, 4vw, 2rem);
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 1.35rem;
+  background: var(--colorNeutralBackground1);
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+.reading-note[data-reader="sans"] { font-family: system-ui, sans-serif; }
+.reading-note[data-reader="atkinson"] { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.reading-note[data-tint="neutral"] { background: var(--colorNeutralBackground1); }
+.reading-note[data-tint="warm"] { background: var(--colorSandBackgroundSubtle); }
+.puzzle-pick { color: var(--domain-ink, var(--colorBrandForeground1)); font-weight: 650; }
+.puzzle-prompt { font: 710 clamp(1.32rem, 1.05rem + 1.2vw, 1.95rem)/1.15 var(--fontFamilyHeading); letter-spacing: -.025em; }
+.puzzle-context { color: var(--colorNeutralForeground2); }
+.puzzle-question > .puzzle-line {
+  padding: .625rem .75rem;
+  border-radius: .875rem;
+  background: var(--domain-wash, var(--colorBrandBackgroundSubtle));
+}
+.puzzle-question > .puzzle-line:has(.puzzle-token:only-child):not(:has(.puzzle-line-label)) { justify-content: center; }
+.puzzle-question > .puzzle-line:has(.puzzle-token:only-child) .puzzle-token { inline-size: 3.25rem; block-size: 3.25rem; }
+.puzzle-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: .625rem; }
+.puzzle-question-wide .puzzle-options { grid-template-columns: 1fr; }
+.puzzle-option.button {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-block-size: 3.625rem;
+  min-inline-size: 0;
+  padding: .625rem .5rem;
+  overflow-wrap: anywhere;
+  border-color: var(--colorNeutralStrokeAccessible);
+  border-radius: .875rem;
+  background: var(--colorNeutralBackground1);
+  box-shadow: 0 2px 0 var(--colorNeutralStroke1);
+  text-align: center;
+}
+.puzzle-option:hover { background: var(--domain-wash, var(--colorBrandBackgroundSubtle)); }
+.puzzle-option[aria-pressed="true"] {
+  outline: 2px solid var(--domain-ink, var(--colorBrandForeground1));
+  outline-offset: -2px;
+  background: var(--domain-wash, var(--colorBrandBackgroundSubtle));
+}
+.puzzle-option:active { transform: translateY(1px); }
+.puzzle-option .puzzle-line { justify-content: center; }
+[data-variant="switching"] .puzzle-option .puzzle-line { flex-direction: column-reverse; gap: .25rem; }
+.puzzle-check {
+  position: absolute;
+  inset-block-start: .2rem;
+  inset-inline-end: .35rem;
+  visibility: hidden;
+  color: var(--domain-ink, var(--colorBrandForeground1));
+  font-size: .85rem;
+}
+.puzzle-option[aria-pressed="true"] .puzzle-check { visibility: visible; }
+.puzzle-nav:empty { display: none; }
+.puzzle-ready, .puzzle-question .button-primary { justify-self: stretch; }
+.puzzle-sound { grid-template-columns: max-content minmax(0, 1fr); align-items: start; background: var(--domain-wash, var(--colorBrandBackgroundSubtle)); }
+.puzzle-sound .button { justify-self: start; }
+.puzzle-sound p { grid-column: 1 / -1; }
+.puzzle-transcript { padding: .75rem; border-radius: .75rem; background: var(--colorNeutralBackground1); }
+.puzzle-line { display: flex; flex-wrap: wrap; gap: .375rem .75rem; align-items: center; }
+.puzzle-line-label { min-inline-size: 0; font-weight: 620; }
+.puzzle-study .puzzle-line + .puzzle-line { padding-block-start: .625rem; border-block-start: 1px solid var(--colorNeutralStroke1); }
+.puzzle-tiles { display: inline-flex; flex-wrap: wrap; align-items: center; gap: clamp(.25rem, 1vw, .5rem); }
+.puzzle-token {
+  display: inline-grid;
+  place-items: center;
+  inline-size: clamp(1.75rem, 7.25vw, 2.5rem);
+  block-size: clamp(1.75rem, 7.25vw, 2.5rem);
+  border-radius: .5rem;
+  border: 1px solid var(--colorNeutralStroke1);
+  background: var(--colorNeutralBackground1);
+}
+.puzzle-shape {
+  inline-size: 65%;
+  block-size: 65%;
+  background: currentColor;
+  color: var(--domain-ink, var(--colorBrandForeground1));
+}
+.puzzle-shape[data-shape="circle"] { border-radius: 50%; }
+.puzzle-shape[data-shape="square"] { border-radius: .14rem; }
+.puzzle-shape[data-shape="triangle"] { clip-path: polygon(50% 2%, 98% 94%, 2% 94%); }
+.puzzle-shape[data-shape="diamond"] { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+.puzzle-shape[data-shape="star"] { clip-path: polygon(50% 0%, 61% 36%, 99% 36%, 68% 59%, 79% 96%, 50% 73%, 21% 96%, 32% 59%, 1% 36%, 39% 36%); }
+.puzzle-shape[data-pattern="dots"] { background: radial-gradient(circle, currentColor 48%, transparent 52%) 0 0/.4rem .4rem; outline: 1px solid currentColor; }
+.puzzle-shape[data-pattern="lines"] { background: repeating-linear-gradient(45deg, currentColor 0 2px, transparent 2px 5px); outline: 1px solid currentColor; }
+@media (max-width: 28rem) {
+  .assessment-main { padding-block-start: 1rem; }
+  .puzzle-options { gap: .5rem; }
+  .puzzle-option.button { font-size: .9375rem; }
+  .puzzle-line:has(> .puzzle-tiles:nth-child(2)) .puzzle-line-label { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-option:active { transform: none; }
+}
+:root[data-motion="reduced"] .puzzle-option:active { transform: none; }
+@media (forced-colors: active) {
+  .puzzle-shape { color: CanvasText; forced-color-adjust: none; }
+  .puzzle-option[aria-pressed="true"] { outline-color: Highlight; }
+  .puzzle-check { color: Highlight; }
+  .progress-label progress { appearance: auto; }
+}
